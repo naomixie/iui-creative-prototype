@@ -1,0 +1,1883 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IUI.Creative — Neuro-Interactive Design Platform (Interactive Prototype)</title>
+  <meta name="description" content="Interactive platform prototype for IUI.Creative powered by Nuromova N1: local-first EEG DSP + Local Inference SDK, hybrid quality-aware node graph, 60 fps 3D viewport, triggered AI sinks, Living Moments provenance, and 1-click exhibition kiosk." />
+  <meta property="og:title" content="IUI.Creative — Neuro-Interactive Design Platform Prototype" />
+  <meta property="og:description" content="Modulate, not mind-read. Interactive prototype featuring Explore, Studio (Graph & Controls), Review (Living Moments Diff), and Present (Exhibition Kiosk)." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23050506'/%3E%3Crect x='7' y='7' width='18' height='18' rx='2' fill='%23E4F52F'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="./tailwindcss.min.js"></script>
+  <style>
+    .iui-app {
+      --iui-bg: #050506;
+      --iui-canvas: #000000;
+      --iui-surface: #111111;
+      --iui-raised: #1B1B1B;
+      --iui-line-subtle: #262626;
+      --iui-line: #333333;
+      --iui-line-strong: #666666;
+      --iui-text: #F1F1F1;
+      --iui-secondary: #AAAAAA;
+      --iui-muted: #888888;
+      --iui-accent: #E4F52F;
+      --iui-accent-subtle: #1C1F04;
+      --iui-warn: #F0CE84;
+      --iui-warn-subtle: #3D2E0E;
+      --iui-on-accent: #080808;
+      --iui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: "Archivo", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--iui-bg);
+      color: var(--iui-text);
+      min-height: 100dvh;
+    }
+    .font-display {
+      font-family: "Archivo", "Helvetica Neue", -apple-system, sans-serif;
+      letter-spacing: -0.04em;
+      line-height: 1.06;
+    }
+    .font-telemetry {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .iui-btn {
+      transition: background-color 160ms var(--iui-ease), color 160ms var(--iui-ease), border-color 160ms var(--iui-ease), transform 140ms var(--iui-ease);
+      min-height: 44px;
+    }
+    .iui-btn:active { transform: translateY(1px); }
+    .iui-btn-acid {
+      background: var(--iui-accent);
+      color: var(--iui-on-accent);
+      border: 1px solid var(--iui-accent);
+    }
+    .iui-btn-acid:hover { background: #F4FF8D; }
+    .iui-btn-mono {
+      background: var(--iui-text);
+      color: var(--iui-on-accent);
+      border: 1px solid var(--iui-text);
+    }
+    .iui-btn-mono:hover { background: #D9D9D9; }
+    .iui-btn-outline {
+      background: transparent;
+      color: var(--iui-text);
+      border: 1px solid var(--iui-line-strong);
+    }
+    .iui-btn-outline:hover { background: var(--iui-raised); border-color: var(--iui-text); }
+    .iui-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #242424;
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+    .iui-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--iui-accent);
+      border: 1px solid #080808;
+      cursor: pointer;
+    }
+    .iui-range-warn::-webkit-slider-thumb { background: var(--iui-warn); }
+    .iui-panel {
+      background: var(--iui-surface);
+      border: 1px solid var(--iui-line);
+      border-radius: 4px;
+    }
+    .wire-dash {
+      stroke-dasharray: 6 5;
+      animation: wireFlow 1.2s linear infinite;
+    }
+    .wire-live {
+      stroke-dasharray: 10 4;
+      animation: wireFlow 0.9s linear infinite;
+    }
+    @keyframes wireFlow {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+    .view-enter {
+      animation: viewFade 260ms var(--iui-ease) both;
+    }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wire-dash, .wire-live, .view-enter { animation: none !important; }
+      .iui-btn { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="m-0 p-0 bg-[#050506] text-[#F1F1F1] antialiased">
+<div class="iui-app flex flex-col">
+
+  <!-- ================= PERSISTENT HEADER (EVOLVING IUI-CREATIVE.COM) ================= -->
+  <header class="sticky top-0 z-30 bg-[#000000]/95 backdrop-blur border-b border-[#262626]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+      <button onclick="switchRoute('explore')" class="flex items-center gap-3 text-left cursor-pointer bg-transparent border-0 p-0">
+        <span class="w-5 h-5 rounded-[2px] bg-[#E4F52F] inline-block shrink-0"></span>
+        <span class="font-display font-bold text-[18px] tracking-[-0.04em] text-[#F1F1F1]">IUI.CREATIVE</span>
+        <span class="hidden md:inline font-telemetry text-[11px] uppercase tracking-[0.08em] text-[#888888] border-l border-[#333333] pl-3">Platform v2 Prototype</span>
+      </button>
+
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto whitespace-nowrap" aria-label="Primary">
+        <button data-route="explore" onclick="switchRoute('explore')" class="nav-tab px-3 py-2 text-[14px] rounded-[4px] cursor-pointer transition-colors">Explore</button>
+        <button data-route="studio" onclick="switchRoute('studio')" class="nav-tab px-3 py-2 text-[14px] rounded-[4px] cursor-pointer transition-colors">Studio</button>
+        <button data-route="review" onclick="switchRoute('review')" class="nav-tab px-3 py-2 text-[14px] rounded-[4px] cursor-pointer transition-colors">Review <span id="nav-moment-count" class="font-telemetry text-[11px] ml-1 text-[#888888]">(2)</span></button>
+        <button data-route="present" onclick="switchRoute('present')" class="nav-tab px-3 py-2 text-[14px] rounded-[4px] cursor-pointer transition-colors">Present</button>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div id="header-sqi-badge" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-[#E4F52F] text-[#080808] font-telemetry text-[11px] font-semibold tracking-[0.07em] uppercase">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#080808]"></span>
+          <span id="header-sqi-text">N1 #1 · 94% SQI</span>
+        </div>
+        <button onclick="openConnectModal()" class="iui-btn iui-btn-outline rounded-[4px] px-3.5 text-[13px] font-medium inline-flex items-center gap-2 cursor-pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="bevel" stroke-linecap="butt"><path d="M4 13 A8 8 0 0 1 20 13 M4 13 V17 H7 V13 H4 M17 13 V17 H20 V13 H17"/></svg>
+          <span class="hidden sm:inline">Connect N1 / Link</span>
+          <span class="sm:hidden">N1</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= VIEW 1: EXPLORE (ENHANCED PROPOSAL & PRODUCT SITE) ================= -->
+  <main id="view-explore" class="view-pane view-enter flex-1">
+
+    <!-- 1.1 Asymmetric Editorial Hero -->
+    <section class="border-b border-[#262626] bg-[#000000]">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-12 py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <p class="font-telemetry text-[12px] uppercase tracking-[0.08em] text-[#E4F52F]">Non-Invasive BCI × Generative Systems · Powered by Nuromova N1</p>
+          <h1 class="font-display font-bold text-[#F1F1F1]" style="font-size: clamp(40px, 5.2vw, 72px);">The imagination<br />instrument.</h1>
+          <p class="text-[17px] leading-[1.65] text-[#AAAAAA] max-w-[60ch]">
+            <strong class="text-[#F1F1F1] font-semibold">Modulate, not mind-read.</strong> IUI.Creative evolves from exhibition demos into a subscription neuro-interactive design platform: wire calibrated 500 Hz Nuromova N1 signals, Local Inference SDK cognitive estimates, and tangible physical controls into 60 fps 3D, Generative AI, and external DCC pipelines.
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button onclick="switchRoute('studio')" class="iui-btn iui-btn-acid rounded-[4px] px-6 text-[15px] font-semibold inline-flex items-center gap-2.5 cursor-pointer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="bevel" stroke-linecap="butt"><path d="M3 5 H9 V9 H3 Z M15 5 H21 V9 H15 Z M9 15 H15 V19 H9 Z M9 7 H15 M12 9 V15"/></svg>
+              Open Interactive Node-Graph Studio
+            </button>
+            <span class="font-telemetry text-[12px] text-[#888888]">Free Replay/Sim Deck · N1 unlocks Tier 1 Local DSP free</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-[#262626]">
+            <div>
+              <div class="font-telemetry text-[11px] uppercase tracking-[0.08em] text-[#E4F52F]">01 · Local Privacy</div>
+              <div class="text-[13px] text-[#AAAAAA] mt-1">Raw 500 Hz EEG stays 100% local via Tier 1 DSP &amp; Local Inference SDK.</div>
+            </div>
+            <div>
+              <div class="font-telemetry text-[11px] uppercase tracking-[0.08em] text-[#E4F52F]">02 · Honest Telemetry</div>
+              <div class="text-[13px] text-[#AAAAAA] mt-1">Cognitive AI labeled estimated; contact loss turns wires amber-dashed.</div>
+            </div>
+            <div>
+              <div class="font-telemetry text-[11px] uppercase tracking-[0.08em] text-[#E4F52F]">03 · 3-Way Attribution</div>
+              <div class="text-[13px] text-[#AAAAAA] mt-1">Living Moments separate designer patch, wearer signal, and AI seed.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Orthographic N1 Hardware Inspector -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-[#080808] border border-[#333333] rounded-[4px] p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-telemetry text-[11px] uppercase tracking-[0.08em] text-[#E4F52F]">Orthographic Schematic · Nuromova N1</span>
+              <span class="font-telemetry text-[11px] text-[#888888]">Click callouts to inspect</span>
+            </div>
+            <svg viewBox="0 0 540 236" class="w-full h-auto block rounded-[4px] border border-[#262626] bg-[#040405]" role="img" aria-label="Nuromova N1 orthographic hardware schematic">
+              <g stroke="#171717" stroke-width="1">
+                <line x1="90" y1="0" x2="90" y2="236"/><line x1="180" y1="0" x2="180" y2="236"/><line x1="270" y1="0" x2="270" y2="236"/>
+                <line x1="360" y1="0" x2="360" y2="236"/><line x1="450" y1="0" x2="450" y2="236"/>
+                <line x1="0" y1="59" x2="540" y2="59"/><line x1="0" y1="118" x2="540" y2="118"/><line x1="0" y1="177" x2="540" y2="177"/>
+              </g>
+              <line x1="270" y1="16" x2="270" y2="220" stroke="#2D2D2D" stroke-dasharray="4 4"/>
+              <path d="M120 156 C120 82, 184 48, 270 48 C356 48, 420 82, 420 156" stroke="#F1F1F1" stroke-width="2.2" fill="none"/>
+              <path d="M136 156 C136 96, 194 64, 270 64 C346 64, 404 96, 404 156" stroke="#666666" stroke-width="1.2" fill="none"/>
+              <rect x="206" y="42" width="128" height="28" rx="6" fill="#161616" stroke="#F1F1F1" stroke-width="1.5"/>
+              <g class="cursor-pointer" onclick="inspectN1Part('eeg')">
+                <rect x="218" y="64" width="24" height="10" rx="2" fill="#E4F52F"/>
+                <rect x="298" y="64" width="24" height="10" rx="2" fill="#E4F52F"/>
+                <polyline points="230,74 230,118 148,118" stroke="#E4F52F" stroke-width="1.2" fill="none"/>
+                <polyline points="310,74 310,118 392,118" stroke="#E4F52F" stroke-width="1.2" fill="none"/>
+                <circle cx="148" cy="118" r="4" fill="#E4F52F"/>
+                <circle cx="392" cy="118" r="4" fill="#E4F52F"/>
+                <text x="64" y="122" fill="#E4F52F" font-family="IBM Plex Mono, monospace" font-size="12">FP1 500Hz</text>
+                <text x="404" y="122" fill="#E4F52F" font-family="IBM Plex Mono, monospace" font-size="12">FP2 500Hz</text>
+              </g>
+              <g class="cursor-pointer" onclick="inspectN1Part('imu')">
+                <rect x="262" y="49" width="16" height="14" rx="2" fill="#1B1B1B" stroke="#F0CE84" stroke-width="1.4"/>
+                <polyline points="270,63 270,164" stroke="#F0CE84" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+                <circle cx="270" cy="164" r="4" fill="#F0CE84"/>
+                <text x="206" y="186" fill="#F0CE84" font-family="IBM Plex Mono, monospace" font-size="12">6-AXIS IMU · 52Hz</text>
+              </g>
+              <g class="cursor-pointer" onclick="inspectN1Part('ble')">
+                <path d="M254 32 A22 22 0 0 1 286 32" stroke="#E4F52F" stroke-width="1.4" fill="none"/>
+                <path d="M244 23 A34 34 0 0 1 296 23" stroke="#E4F52F" stroke-width="1" stroke-opacity="0.55" fill="none"/>
+                <text x="308" y="28" fill="#AAAAAA" font-family="IBM Plex Mono, monospace" font-size="12">BLE · N1 #1..N</text>
+              </g>
+              <g class="cursor-pointer" onclick="inspectN1Part('wear')">
+                <rect x="114" y="144" width="12" height="22" rx="2" fill="#292929" stroke="#888888" stroke-width="1.2"/>
+                <rect x="414" y="144" width="12" height="22" rx="2" fill="#292929" stroke="#888888" stroke-width="1.2"/>
+                <text x="58" y="210" fill="#888888" font-family="IBM Plex Mono, monospace" font-size="12">REF / GND · CONTACT RATIOS</text>
+              </g>
+            </svg>
+            <div id="n1-inspector-readout" class="bg-[#111111] border border-[#262626] rounded-[4px] p-3.5 text-[13px] text-[#CCCCCC]">
+              <span class="font-telemetry text-[11px] uppercase text-[#E4F52F] block mb-1">FP1 / FP2 Dry Ag/AgCl Electrodes · 500 Hz</span>
+              Dual-channel forehead acquisition (~33 BLE packets/s) feeding Tier 1 local bandpass + adaptive 50/60 Hz notch + AutoSQI and Tier 2 4-second Local Inference SDK windows.
+            </div>
+          </div>
+          <div class="border border-dashed border-[#444444] rounded-[4px] bg-[#0A0A0B] px-5 py-4 flex items-center justify-between gap-4">
+            <span class="font-telemetry text-[11px] uppercase tracking-[0.06em] text-[#888888]">Owned Hardware Media Slot · Nuromova N1 Studio Photograph</span>
+            <span class="font-telemetry text-[11px] text-[#666666] shrink-0">No AI-fabricated hardware</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.2 Interactive 4-Layer Platform Architecture -->
+    <section class="border-b border-[#262626] bg-[#111111]">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-12 py-16 space-y-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div class="lg:col-span-7 space-y-2">
+            <p class="font-telemetry text-[12px] uppercase tracking-[0.08em] text-[#E4F52F]">01 · End-to-End Platform Architecture</p>
+            <h2 class="font-display font-bold text-[32px] sm:text-[42px] text-[#F1F1F1]">Four decoupled layers from forehead sensor to living output.</h2>
+          </div>
+          <p class="lg:col-span-5 text-[15px] leading-[1.6] text-[#AAAAAA]">
+            Click any architectural layer below to inspect its module boundaries and interface contract. Every layer shares typed, schema-versioned streams so hardware, inference, and creative sinks stay swappable.
+          </p>
+        </div>
+
+        <div id="arch-layers-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 1.3 Asymmetric Zig-Zag Technical Deep Dives (No generic 3-equal-card clichés!) -->
+    <section class="border-b border-[#262626] bg-[#000000]">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-12 py-16 space-y-16">
+        <!-- Row 1: Two-Tier Data Layer + Interactive 50/60 Hz Notch Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <p class="font-telemetry text-[12px] uppercase tracking-[0.08em] text-[#E4F52F]">02 · Two-Tier Cleaned Data Layer</p>
+            <h3 class="font-display font-semibold text-[28px] sm:text-[34px] text-[#F1F1F1]">Sub-150 ms local DSP paired with Nuromova's Local Inference SDK.</h3>
+            <p class="text-[15px] leading-[1.65] text-[#AAAAAA]">
+              Tier 1 runs locally at 10–60 Hz for 5 frequency bands, L–R asymmetry, blink triggers, 6-axis IMU, AutoSQI, and <strong class="text-[#F1F1F1]">adaptive 50/60 Hz mains notch</strong> (China/EU and US/MIT). Tier 2 runs Nuromova's 6 cognitive/affective models on 4-second windows completely locally—zero raw EEG cloud egress.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="setExploreNotch(50)" id="exp-notch-50" class="iui-btn iui-btn-outline rounded-[4px] px-3.5 text-[12px] font-telemetry cursor-pointer">50 Hz (China / EU)</button>
+              <button onclick="setExploreNotch(60)" id="exp-notch-60" class="iui-btn iui-btn-acid rounded-[4px] px-3.5 text-[12px] font-telemetry font-semibold cursor-pointer">60 Hz (US / MIT)</button>
+            </div>
+          </div>
+          <div class="lg:col-span-7 bg-[#080808] border border-[#333333] rounded-[4px] p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-telemetry text-[11px] uppercase tracking-[0.07em] text-[#AAAAAA]">Power Spectral Density + Adaptive Mains Notch</span>
+              <span id="exp-notch-status" class="font-telemetry text-[12px] text-[#E4F52F]">NOTCH ACTIVE: 60 HZ · ALPHA PEAK 0.68</span>
+            </div>
+            <canvas id="explore-psd-canvas" width="720" height="220" class="w-full h-[210px] block rounded-[4px] bg-[#040405] border border-[#262626]"></canvas>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <div class="bg-[#111111] border border-[#262626] rounded-[4px] p-3">
+                <div class="font-telemetry text-[11px] text-[#888888]">TIER 1 LATENCY</div>
+                <div class="font-display font-bold text-[22px] text-[#E4F52F] mt-0.5">&le;150 ms</div>
+              </div>
+              <div class="bg-[#111111] border border-[#262626] rounded-[4px] p-3">
+                <div class="font-telemetry text-[11px] text-[#888888]">SDK WINDOW</div>
+                <div class="font-display font-bold text-[22px] text-[#F1F1F1] mt-0.5">4s (2&times;2000)</div>
+              </div>
+              <div class="bg-[#111111] border border-[#262626] rounded-[4px] p-3">
+                <div class="font-telemetry text-[11px] text-[#888888]">DUAL-PIN OUT</div>
+                <div class="font-display font-bold text-[22px] text-[#F1F1F1] mt-0.5">0–1 + Raw</div>
+              </div>
+              <div class="bg-[#111111] border border-[#262626] rounded-[4px] p-3">
+                <div class="font-telemetry text-[11px] text-[#888888]">CLOUD RAW EEG</div>
+                <div class="font-display font-bold text-[22px] text-[#E4F52F] mt-0.5">0 B</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Pluggable Output Sinks & Dual Delivery -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-6 border-t border-[#262626]">
+          <div class="lg:col-span-7 order-2 lg:order-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-[#111111] border border-[#333333] rounded-[4px] p-5 space-y-2">
+              <div class="font-telemetry text-[11px] uppercase tracking-[0.07em] text-[#E4F52F]">Sink A · 60 fps WebGL / WebGPU</div>
+              <div class="font-display font-semibold text-[18px] text-[#F1F1F1]">Parametric 2D/3D &amp; Shaders</div>
+              <p class="text-[13px] leading-[1.6] text-[#AAAAAA]">Direct binding to geometry radius, twist, lighting, PBR materials, and custom GLSL shader uniforms. Exports .glb, .obj, .png, and .mp4.</p>
+            </div>
+            <div class="bg-[#111111] border border-[#333333] rounded-[4px] p-5 space-y-2">
+              <div class="font-telemetry text-[11px] uppercase tracking-[0.07em] text-[#E4F52F]">Sink B · Provider-Agnostic AI</div>
+              <div class="font-display font-semibold text-[18px] text-[#F1F1F1]">Viewport-to-AI &amp; Prompt Mixer</div>
+              <p class="text-[13px] leading-[1.6] text-[#AAAAAA]">Trigger commits send depth/viewport frames + signal-weighted prompts behind server-side keys, cancellation, and labeled CACHED fallback.</p>
+            </div>
+            <div class="bg-[#111111] border border-[#333333] rounded-[4px] p-5 space-y-2">
+              <div class="font-telemetry text-[11px] uppercase tracking-[0.07em] text-[#F0CE84]">Sink C · IUI Link Companion</div>
+              <div class="font-display font-semibold text-[18px] text-[#F1F1F1]">External DCC Bridges</div>
+              <p class="text-[13px] leading-[1.6] text-[#AAAAAA]">Optional macOS/Windows tray app exposing native BLE auto-reconnect and local UDP OSC / WebSocket / MIDI straight into UE5, TouchDesigner, Blender, and Grasshopper.</p>
+            </div>
+            <div class="bg-[#1C1F04] border border-[#E4F52F] rounded-[4px] p-5 space-y-2">
+              <div class="font-telemetry text-[11px] uppercase tracking-[0.07em] text-[#E4F52F]">Dual Delivery · 1-Click Publish</div>
+              <div class="font-display font-semibold text-[18px] text-[#F1F1F1]">Present Kiosk &amp; Living Moments</div>
+              <p class="text-[13px] leading-[1.6] text-[#DDDDDD]">Freeze any node graph behind a calibrated exhibition interface (&le;15s reset) or diff saved Living Moments side-by-side in Review.</p>
+            </div>
+          </div>
+          <div class="lg:col-span-5 order-1 lg:order-2 space-y-4">
+            <p class="font-telemetry text-[12px] uppercase tracking-[0.08em] text-[#E4F52F]">03 · Pluggable Outputs &amp; Delivery</p>
+            <h3 class="font-display font-semibold text-[28px] sm:text-[34px] text-[#F1F1F1]">One signal graph drives built-in 3D, Generative AI, and Unreal Engine.</h3>
+            <p class="text-[15px] leading-[1.65] text-[#AAAAAA]">
+              Creative technologists never get trapped inside a closed toy renderer. Author once in Studio, test contact-loss degradation on the Replay Deck, then ship to a browser link, a gallery kiosk, or a live UE5/TouchDesigner rig.
+            </p>
+            <button onclick="switchRoute('studio')" class="iui-btn iui-btn-outline rounded-[4px] px-5 text-[14px] font-medium cursor-pointer">Try Live Patch in Studio &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.4 Hardware-Friendly SaaS Subscription Tiers -->
+    <section class="border-b border-[#262626] bg-[#111111]">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-12 py-16 space-y-8">
+        <div class="space-y-2 max-w-[780px]">
+          <p class="font-telemetry text-[12px] uppercase tracking-[0.08em] text-[#E4F52F]">04 · Commercial Model</p>
+          <h2 class="font-display font-bold text-[32px] sm:text-[40px] text-[#F1F1F1]">Hardware-friendly Freemium + Pro &amp; Studio SaaS.</h2>
+          <p class="text-[15px] text-[#AAAAAA]">Owning a Nuromova N1 permanently unlocks live N1 streaming and Tier 1 Local DSP—zero paywall resentment. Subscriptions monetize proprietary Local Inference SDK models, metered Generative AI compute, pro DCC bridges, and kiosk deployment.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-4 bg-[#0A0A0B] border border-[#333333] rounded-[4px] p-6 flex flex-col justify-between gap-6">
+            <div class="space-y-3">
+              <div class="font-telemetry text-[11px] uppercase tracking-[0.08em] text-[#888888]">Explorer · Free + N1 Local Unlock</div>
+              <div class="font-display font-semibold text-[26px] text-[#F1F1F1]">Explorer</div>
+              <p class="text-[13px] text-[#888888]">Prospects, evaluators &amp; Nuromova N1 hardware owners</p>
+              <ul class="space-y-2.5 pt-4 border-t border-[#262626] text-[14px] text-[#CCCCCC]">
+                <li>&bull; Full Scrubbable Replay &amp; Synthetic Signal Deck</li>
+                <li>&bull; Owning N1 unlocks Live N1 + Tier 1 Local DSP free</li>
+                <li>&bull; Built-in 60 fps 2D/3D Studio &amp; local .jpg snapshots</li>
+              </ul>
+            </div>
+            <button onclick="switchRoute('studio')" class="iui-btn iui-btn-outline rounded-[4px] w-full text-[14px] font-medium cursor-pointer">Launch Explorer Studio</button>
+          </div>
+          <div class="lg:col-span-4 bg-[#1C1F04] border-[1.5px] border-[#E4F52F] rounded-[4px] p-6 flex flex-col justify-between gap-6">
+            <div class="space-y-3">
+              <div class="font-telemetry text-[11px] uppercase tracking-[0.08em] text-[#E4F52F]">Pro Designer · Monthly / Annual</div>
+              <div class="font-display font-semibold text-[26px] text-[#F1F1F1]">Pro Neuro-Creator</div>
+              <p class="text-[13px] text-[#CCCCCC]">Creative technologists, indie media artists &amp; designers</p>
+              <ul class="space-y-2.5 pt-4 border-t border-[#3D4214] text-[14px] text-[#F1F1F1]">
+                <li>&bull; Tier 2 Nuromova Local Inference SDK Cognitive AI license</li>
+                <li>&bull; Metered Generative AI credits + BYO API Key / BYO-GPU</li>
+                <li>&bull; IUI Link Pro DCC Bridges (OSC / WS &rarr; UE5, TD, Blender, Rhino)</li>
+                <li>&bull; .glb / .mp4 commercial exports &amp; hosted web Publish links</li>
+              </ul>
+            </div>
+            <button onclick="openConnectModal()" class="iui-btn iui-btn-acid rounded-[4px] w-full text-[14px] font-semibold cursor-pointer">Inspect N1 + IUI Link Stack</button>
+          </div>
+          <div class="lg:col-span-4 bg-[#0A0A0B] border border-[#333333] rounded-[4px] p-6 flex flex-col justify-between gap-6">
+            <div class="space-y-3">
+              <div class="font-telemetry text-[11px] uppercase tracking-[0.08em] text-[#AAAAAA]">Studio &amp; Exhibition · Team / Lab</div>
+              <div class="font-display font-semibold text-[26px] text-[#F1F1F1]">Studio &amp; Kiosk</div>
+              <p class="text-[13px] text-[#888888]">Museums, experiential studios &amp; research labs</p>
+              <ul class="space-y-2.5 pt-4 border-t border-[#262626] text-[14px] text-[#CCCCCC]">
+                <li>&bull; Multi-headset graphs (N1 #1..N + Inter-Brain Synchrony)</li>
+                <li>&bull; Unattended Offline Exhibition Kiosk Mode (&le;15s reset)</li>
+                <li>&bull; Shared team Subgraphs &amp; anonymized IRB telemetry export</li>
+              </ul>
+            </div>
+            <button onclick="switchRoute('present')" class="iui-btn iui-btn-outline rounded-[4px] w-full text-[14px] font-medium cursor-pointer">Preview Exhibition Kiosk</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.5 Modular Workstreams (WS-A .. WS-F) Filterable Ledger -->
+    <section class="bg-[#000000]">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-12 py-16 space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-2">
+            <p class="font-telemetry text-[12px] uppercase tracking-[0.08em] text-[#E4F52F]">05 · Modular Workstreams (Doc 04)</p>
+            <h2 class="font-display font-bold text-[28px] sm:text-[36px] text-[#F1F1F1]">Six cleanly bounded workstreams ready to slice by skill.</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="filterWS('ALL')" data-ws-filter="ALL" class="ws-filter-btn iui-btn iui-btn-acid rounded-[4px] px-3 text-[12px] font-telemetry font-semibold cursor-pointer">All Phases</button>
+            <button onclick="filterWS('P1')" data-ws-filter="P1" class="ws-filter-btn iui-btn iui-btn-outline rounded-[4px] px-3 text-[12px] font-telemetry cursor-pointer">Phase 1 Slice</button>
+            <button onclick="filterWS('P2')" data-ws-filter="P2" class="ws-filter-btn iui-btn iui-btn-outline rounded-[4px] px-3 text-[12px] font-telemetry cursor-pointer">Phase 2 Creator</button>
+            <button onclick="filterWS('P3')" data-ws-filter="P3" class="ws-filter-btn iui-btn iui-btn-outline rounded-[4px] px-3 text-[12px] font-telemetry cursor-pointer">Phase 3 Scale</button>
+          </div>
+        </div>
+        <div id="workstreams-table" class="divide-y divide-[#262626] border-y border-[#262626]"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= VIEW 2: STUDIO (FLAGSHIP INTERACTIVE NODE-GRAPH PROTOTYPE) ================= -->
+  <main id="view-studio" class="view-pane view-enter hidden flex-1 flex flex-col bg-[#000000]">
+    <!-- Compact Signal, Mode & Replay Transport Bar -->
+    <div class="bg-[#111111] border-b border-[#262626] px-4 sm:px-6 py-2.5">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-telemetry text-[11px] uppercase text-[#888888]">Mode</span>
+          <div class="inline-flex bg-[#080808] border border-[#333333] rounded-[4px] p-0.5">
+            <button onclick="setMode('LIVE')" data-mode-btn="LIVE" class="mode-btn px-2.5 py-1 rounded-[2px] font-telemetry text-[11px] font-semibold uppercase cursor-pointer">Live N1</button>
+            <button onclick="setMode('REPLAY')" data-mode-btn="REPLAY" class="mode-btn px-2.5 py-1 rounded-[2px] font-telemetry text-[11px] font-semibold uppercase cursor-pointer">Replay Deck</button>
+            <button onclick="setMode('MANUAL')" data-mode-btn="MANUAL" class="mode-btn px-2.5 py-1 rounded-[2px] font-telemetry text-[11px] font-semibold uppercase cursor-pointer">Manual</button>
+          </div>
+
+          <select id="studio-notch-select" onchange="setNotch(this.value)" aria-label="Mains Notch Filter" class="bg-[#080808] border border-[#333333] rounded-[4px] px-2.5 py-1.5 font-telemetry text-[11px] text-[#F1F1F1] cursor-pointer">
+            <option value="60">Notch: 60 Hz (US/MIT)</option>
+            <option value="50">Notch: 50 Hz (China/EU)</option>
+            <option value="AUTO">Notch: Auto-Detect</option>
+          </select>
+
+          <button id="btn-contact-drop" onclick="toggleContactDrop()" class="px-3 py-1.5 rounded-[4px] border border-[#F0CE84]/60 text-[#F0CE84] bg-[#3D2E0E]/40 hover:bg-[#3D2E0E] font-telemetry text-[11px] font-semibold uppercase cursor-pointer transition-colors">
+            Test Contact Drop
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="runCalibration()" id="btn-calibrate" class="px-3 py-1.5 rounded-[4px] border border-[#333333] hover:border-[#666666] text-[#F1F1F1] font-telemetry text-[11px] uppercase cursor-pointer">Calibrate 20s</button>
+          <button onclick="toggleHold()" id="btn-hold" class="px-3 py-1.5 rounded-[4px] border border-[#333333] hover:border-[#666666] text-[#F1F1F1] font-telemetry text-[11px] uppercase cursor-pointer">Hold [Space]</button>
+          <button onclick="saveLivingMoment()" class="px-3 py-1.5 rounded-[4px] bg-[#E4F52F] text-[#080808] hover:bg-[#F4FF8D] font-telemetry text-[11px] font-semibold uppercase cursor-pointer">Save Living Moment</button>
+          <button onclick="switchRoute('present')" class="px-3 py-1.5 rounded-[4px] border border-[#E4F52F]/60 text-[#E4F52F] hover:bg-[#1C1F04] font-telemetry text-[11px] uppercase cursor-pointer">Publish / Present &nearr;</button>
+        </div>
+      </div>
+
+      <!-- Scrubbable Replay Deck Row (shown prominently when Replay Mode active) -->
+      <div id="replay-bar" class="hidden max-w-[1440px] mx-auto mt-2.5 pt-2.5 border-t border-[#262626] flex flex-wrap items-center gap-4">
+        <button onclick="toggleReplayPlay()" id="btn-replay-play" class="px-2.5 py-1 rounded-[2px] bg-[#F1F1F1] text-[#080808] font-telemetry text-[11px] font-semibold cursor-pointer">PAUSE</button>
+        <span class="font-telemetry text-[11px] text-[#AAAAAA]">REPLAY TRACE: <span id="replay-time" class="text-[#E4F52F]">00:12.4</span> / 00:30.0</span>
+        <div class="flex-1 min-w-[200px] relative">
+          <input id="replay-scrubber" type="range" min="0" max="30" step="0.1" value="12.4" oninput="scrubReplay(parseFloat(this.value))" class="iui-range" />
+          <div class="flex justify-between font-telemetry text-[10px] text-[#888888] mt-1">
+            <span>00:00 Baseline</span>
+            <span class="text-[#F0CE84]">00:16–00:21 Built-in Electrode Lift Window (Amber Gate Test)</span>
+            <span>00:30 Recovery</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Dockable Split Workspace -->
+    <div class="max-w-[1440px] w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- LEFT PANE: Live 60 fps 3D Parametric Viewport + Triggered AI Commit -->
+      <div class="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#262626] bg-[#080808] p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-telemetry text-[11px] uppercase tracking-[0.07em] text-[#E4F52F]">Live Viewport · 3D Parametric Cylinder</div>
+            <div class="font-telemetry text-[10.5px] text-[#888888] whitespace-nowrap">Drag to orbit · R = Remap(Alpha) · Twist = Dial</div>
+          </div>
+          <span id="vp-mode-pill" class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] bg-[#E4F52F] text-[#080808] font-telemetry text-[10.5px] font-semibold uppercase">LIVE N1 · 94% SQI</span>
+        </div>
+
+        <div class="relative rounded-[4px] border border-[#2B2B2B] bg-[#030304] overflow-hidden">
+          <canvas id="studio-3d-canvas" width="600" height="300" class="w-full h-[256px] block cursor-grab active:cursor-grabbing"></canvas>
+          <div class="absolute top-3 left-3 font-telemetry text-[11px] bg-[#000000]/80 border border-[#262626] px-2.5 py-1 rounded-[2px] text-[#CCCCCC]">
+            r = <span id="hud-radius" class="text-[#E4F52F] font-semibold">1.94 m</span> · twist = <span id="hud-twist" class="text-[#F1F1F1]">42&deg;</span>
+          </div>
+          <div id="hud-gate-alert" class="hidden absolute top-3 right-3 font-telemetry text-[11px] bg-[#3D2E0E] border border-[#F0CE84] px-2.5 py-1 rounded-[2px] text-[#F0CE84] font-semibold uppercase">
+            SQI LOW · QUALITY GATE ACTIVE
+          </div>
+          <div id="hud-hold-badge" class="hidden absolute bottom-3 left-3 font-telemetry text-[11px] bg-[#000000]/90 border border-[#E4F52F] px-2.5 py-1 rounded-[2px] text-[#E4F52F] uppercase">
+            SIGNAL HELD [SPACE TO RESUME]
+          </div>
+          <div id="hud-cal-overlay" class="hidden absolute inset-0 bg-[#000000]/85 flex flex-col items-center justify-center p-6 text-center gap-3">
+            <div class="font-telemetry text-[12px] uppercase tracking-[0.08em] text-[#E4F52F]">Guided Baseline Calibration (Simulated 20s Window)</div>
+            <div class="w-64 h-1.5 bg-[#222222] rounded-[2px] overflow-hidden"><div id="cal-bar" class="h-full bg-[#E4F52F]" style="width:0%"></div></div>
+            <div class="font-telemetry text-[11px] text-[#AAAAAA]">Computing 10th–90th percentile bounds for cross-wearer 0–1 mapping...</div>
+          </div>
+        </div>
+
+        <!-- Compact Dual-Channel Live Oscilloscope -->
+        <div class="bg-[#040405] border border-[#262626] rounded-[4px] px-3 py-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 font-telemetry text-[10.5px]">
+            <span class="text-[#888888] whitespace-nowrap">FP1/FP2 EEG + ALPHA</span>
+            <span id="osc-bands-readout" class="text-[#E4F52F] whitespace-nowrap">&alpha; 0.68 · val(est) 0.62 · foc(est) 0.74</span>
+          </div>
+          <canvas id="studio-eeg-canvas" width="560" height="58" class="w-full h-[54px] block"></canvas>
+          <div id="interbrain-strip" class="hidden pt-1.5 border-t border-[#222222] flex items-center justify-between font-telemetry text-[10.5px] text-[#E4F52F]">
+            <span>MULTI-N1 CO-CREATION · N1 #1 + N1 #2</span>
+            <span id="interbrain-val">COHERENCE: 0.78</span>
+          </div>
+        </div>
+
+        <!-- Triggered Generative AI Render Sink -->
+        <div class="iui-panel p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-telemetry text-[10.5px] uppercase tracking-[0.07em] text-[#F1F1F1] whitespace-nowrap">Triggered AI Sink · Viewport &rarr; Render</span>
+            <span id="ai-status-pill" class="font-telemetry text-[10.5px] text-[#E4F52F] whitespace-nowrap">READY · SEED #4091</span>
+          </div>
+          <div class="bg-[#080808] border border-[#262626] rounded-[4px] px-2.5 py-2 font-telemetry text-[10.5px] text-[#AAAAAA] leading-[1.45]">
+            <div class="whitespace-nowrap overflow-hidden text-ellipsis">
+              <span class="text-[#888888]">Prompt Mix:</span>
+              <span id="ai-prompt-mix" class="text-[#F1F1F1]">32% titanium monolith &harr; 68% blown glass</span>
+            </div>
+            <span class="block text-[#666666] mt-0.5">Provider-agnostic server gateway · Depth locked · Zero EEG sent</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="triggerAiRender()" id="btn-ai-render" class="iui-btn iui-btn-acid rounded-[4px] px-4 text-[13px] font-semibold flex-1 cursor-pointer inline-flex items-center justify-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="bevel" stroke-linecap="butt"><path d="M12 3 L14.2 9.8 L21 12 L14.2 14.2 L12 21 L9.8 14.2 L3 12 L9.8 9.8 Z"/></svg>
+              Trigger AI Render
+            </button>
+            <button onclick="cancelAiRender()" id="btn-ai-cancel" class="hidden iui-btn iui-btn-outline rounded-[4px] px-3 text-[12px] font-telemetry cursor-pointer">Cancel</button>
+            <label class="inline-flex items-center gap-1.5 font-telemetry text-[11px] text-[#AAAAAA] cursor-pointer pl-1 whitespace-nowrap">
+              <input id="chk-offline-cache" type="checkbox" class="accent-[#F0CE84]" />
+              Offline Cache Test
+            </label>
+          </div>
+          <div id="ai-result-box" class="hidden rounded-[4px] border border-[#333333] bg-[#080808] p-2.5 flex items-center gap-3">
+            <canvas id="ai-render-thumb" width="96" height="64" class="w-20 h-14 rounded-[2px] border border-[#333333] shrink-0"></canvas>
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span id="ai-result-title" class="text-[12.5px] font-semibold text-[#F1F1F1] truncate">Committed Render #1</span>
+                <span id="ai-result-badge" class="font-telemetry text-[10px] px-1.5 py-0.5 rounded-[2px] bg-[#1C1F04] text-[#E4F52F] border border-[#E4F52F]/40 whitespace-nowrap">LIVE MODEL</span>
+              </div>
+              <div id="ai-result-meta" class="font-telemetry text-[10.5px] text-[#888888]">Seed #4091 · Depth+Prompt · Request #REQ-101</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: Dockable Authoring Workspace ([Controls] <-> [Graph Canvas]) -->
+      <div class="lg:col-span-7 bg-[#050506] p-4 flex flex-col gap-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex bg-[#111111] border border-[#333333] rounded-[4px] p-1">
+            <button onclick="setStudioPane('controls')" data-pane-btn="controls" class="pane-btn px-3.5 py-1.5 rounded-[2px] font-telemetry text-[11px] font-semibold uppercase cursor-pointer">Controls</button>
+            <button onclick="setStudioPane('graph')" data-pane-btn="graph" class="pane-btn px-3.5 py-1.5 rounded-[2px] font-telemetry text-[11px] font-semibold uppercase cursor-pointer">Graph Canvas</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 font-telemetry text-[11px]">
+            <button onclick="toggleCodeDrawer()" class="px-2.5 py-1.5 rounded-[4px] border border-[#333333] hover:border-[#666666] text-[#CCCCCC] cursor-pointer">Custom JS / GLSL</button>
+            <span class="text-[#888888]">alpha_cylinder_ai.iui.json</span>
+          </div>
+        </div>
+
+        <!-- GRAPH CANVAS VIEW -->
+        <div id="pane-graph" class="flex-1 flex flex-col gap-3">
+          <!-- Compact Typed Wire Bus Legend & Telemetry Status Strip -->
+          <div class="bg-[#0A0A0B] border border-[#262626] rounded-[4px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 font-telemetry text-[10px] uppercase tracking-[0.07em]">
+            <div class="flex items-center gap-3 text-[#888888]">
+              <span>LIVE TYPED WIRES</span>
+              <span class="inline-flex items-center gap-1.5"><span id="legend-sig-dot" class="w-2 h-2 rounded-full bg-[#E4F52F]"></span><span class="text-[#CCCCCC]">Signal (Quality-Gated)</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#E5E5E5]"></span><span class="text-[#CCCCCC]">HID Deliberate</span></span>
+            </div>
+            <span id="wire-bus-status" class="text-[#E4F52F] whitespace-nowrap">SIGNAL: VALID (94% SQI) · TRIGGER: READY · OSC: :9000</span>
+          </div>
+
+          <!-- 6-Node Interactive Patch Stage with Live Port-to-Port SVG Bezier Wires -->
+          <div id="graph-stage" class="relative py-1">
+            <svg id="graph-wires-svg" class="pointer-events-none absolute inset-0 w-full h-full z-30 overflow-visible" aria-hidden="true"></svg>
+
+            <div class="relative z-20 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
+              <!-- Node 1: Source Tier 1 N1 -->
+              <div id="node-n1" class="relative rounded-[4px] bg-[#1C1F04] border-[1.5px] border-[#E4F52F] p-3.5 space-y-2">
+                <span id="port-n1-out" class="hidden md:block absolute -right-[5px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#E4F52F] ring-2 ring-[#050506]" title="Output: Alpha (0-1 Norm)"></span>
+                <div class="flex items-center justify-between">
+                  <span class="font-telemetry text-[10px] font-semibold uppercase tracking-[0.08em] text-[#E4F52F]">Source · Tier 1 Local DSP</span>
+                  <span class="font-telemetry text-[10px] text-[#AAAAAA]">10–60 Hz</span>
+                </div>
+                <div class="font-display font-semibold text-[17px] text-[#F1F1F1]">Nuromova N1 #1</div>
+                <div class="divide-y divide-[#2F3310] font-telemetry text-[11.5px]">
+                  <div class="py-1 flex justify-between"><span class="text-[#AAAAAA]">Alpha (0–1 Norm)</span><span id="n1-alpha-norm" class="text-[#E4F52F] font-semibold">0.68</span></div>
+                  <div class="py-1 flex justify-between"><span class="text-[#AAAAAA]">Raw Band Power</span><span id="n1-alpha-raw" class="text-[#CCCCCC]">14.2 &mu;V&sup2;</span></div>
+                  <div class="py-1 flex justify-between"><span class="text-[#AAAAAA]">Notch / AutoSQI</span><span id="n1-notch-sqi" class="text-[#F1F1F1]">60 Hz · 94%</span></div>
+                </div>
+              </div>
+
+              <!-- Node 2: Quality Gate -->
+              <div id="node-gate" class="relative rounded-[4px] bg-[#111111] border border-[#333333] p-3.5 space-y-2 transition-colors">
+                <span id="port-gate-in" class="hidden md:block absolute -left-[5px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#E4F52F] ring-2 ring-[#050506]" title="Input: Quality-Tagged Signal"></span>
+                <span id="port-gate-out" class="hidden md:block absolute left-1/4 -bottom-[5px] w-2.5 h-2.5 rounded-full bg-[#E4F52F] ring-2 ring-[#050506]" title="Output: Safe Gated Signal"></span>
+                <div class="flex items-center justify-between">
+                  <span id="gate-tag" class="font-telemetry text-[10px] font-semibold uppercase tracking-[0.08em] text-[#F0CE84]">Quality Gate · Signal Integrity</span>
+                  <span id="gate-state-lbl" class="font-telemetry text-[10px] text-[#E4F52F]">PASS</span>
+                </div>
+                <div class="font-display font-semibold text-[17px] text-[#F1F1F1]">Contact-Drop Guard</div>
+                <div class="space-y-1.5 font-telemetry text-[11.5px]">
+                  <div class="flex justify-between items-center gap-2">
+                    <span class="text-[#AAAAAA]">Fallback Policy</span>
+                    <select id="gate-policy" onchange="state.gatePolicy = this.value" class="bg-[#080808] border border-[#333333] rounded-[2px] px-1.5 py-0.5 text-[10.5px] text-[#F0CE84]">
+                      <option value="neutral">Fade to Neutral (1.20m)</option>
+                      <option value="hold">Hold Last Valid</option>
+                    </select>
+                  </div>
+                  <div class="flex justify-between"><span class="text-[#AAAAAA]">SQI Threshold</span><span class="text-[#F1F1F1]">&ge; 60%</span></div>
+                  <div class="flex justify-between"><span class="text-[#AAAAAA]">Wire Output State</span><span id="gate-wire-out" class="text-[#E4F52F]">Solid Live</span></div>
+                </div>
+              </div>
+
+              <!-- Node 3: Conditioning EMA + Remap -->
+              <div id="node-remap" class="relative rounded-[4px] bg-[#111111] border border-[#333333] p-3.5 space-y-2">
+                <span id="port-remap-in" class="hidden md:block absolute right-1/4 -top-[5px] w-2.5 h-2.5 rounded-full bg-[#E4F52F] ring-2 ring-[#050506]" title="Input: Gated Alpha"></span>
+                <span id="port-remap-out" class="hidden md:block absolute -right-[5px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#E4F52F] ring-2 ring-[#050506]" title="Output: Remapped Radius (m)"></span>
+                <div class="flex items-center justify-between">
+                  <span class="font-telemetry text-[10px] font-semibold uppercase tracking-[0.08em] text-[#AAAAAA]">Conditioning · Middle Node</span>
+                  <span class="font-telemetry text-[10px] text-[#888888]">0–1 &rarr; Meters</span>
+                </div>
+                <div class="font-display font-semibold text-[17px] text-[#F1F1F1]">EMA Smooth + Remap</div>
+                <div class="space-y-1.5 font-telemetry text-[11.5px]">
+                  <div>
+                    <div class="flex justify-between mb-1"><span class="text-[#AAAAAA]">Smoothing &tau;</span><span id="ema-val-lbl" class="text-[#F1F1F1]">1.0 s</span></div>
+                    <input id="slider-ema" type="range" min="0.1" max="3.0" step="0.1" value="1.0" oninput="state.emaTau=parseFloat(this.value); syncLabels();" class="iui-range" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1"><span class="text-[#AAAAAA]">Max Cylinder Radius</span><span id="maxr-val-lbl" class="text-[#E4F52F]">2.8 m</span></div>
+                    <input id="slider-maxr" type="range" min="1.4" max="3.6" step="0.1" value="2.8" oninput="state.maxRadius=parseFloat(this.value); syncLabels();" class="iui-range" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Node 4: Pluggable Output Sink -->
+              <div id="node-sink" class="relative rounded-[4px] bg-[#1B1B1B] border border-[#666666] p-3.5 space-y-2 transition-colors">
+                <span id="port-sink-in" class="hidden md:block absolute -left-[5px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#E4F52F] ring-2 ring-[#050506]" title="Input: Cylinder Radius"></span>
+                <span id="port-sink-t2" class="hidden md:block absolute left-1/4 -bottom-[5px] w-2.5 h-2.5 rounded-full bg-[#E4F52F]/80 ring-2 ring-[#050506]" title="Input: Valence Tint (Est.)"></span>
+                <span id="port-sink-hid" class="hidden md:block absolute right-1/4 -bottom-[5px] w-2.5 h-2.5 rounded-full bg-[#E5E5E5] ring-2 ring-[#050506]" title="Input: HID Helical Twist"></span>
+                <div class="flex items-center justify-between">
+                  <span class="font-telemetry text-[10px] font-semibold uppercase tracking-[0.08em] text-[#F1F1F1]">Pluggable Output Sinks</span>
+                  <span class="font-telemetry text-[10px] text-[#E4F52F]">3 Active</span>
+                </div>
+                <div class="font-display font-semibold text-[17px] text-[#F1F1F1]">Cylinder + AI + IUI Link</div>
+                <div class="divide-y divide-[#2B2B2B] font-telemetry text-[11.5px]">
+                  <div class="py-1 flex justify-between"><span class="text-[#AAAAAA]">3D Cylinder Radius</span><span id="sink-radius" class="text-[#E4F52F] font-semibold">1.94 m</span></div>
+                  <div class="py-1 flex justify-between"><span class="text-[#AAAAAA]">AI Trigger Wire</span><span class="text-[#F1F1F1]">HID Press / Double-Blink</span></div>
+                  <div class="py-1 flex justify-between"><span class="text-[#AAAAAA]">IUI Link OSC Out</span><span id="sink-osc" class="text-[#CCCCCC]">/iui/r 1.94</span></div>
+                </div>
+              </div>
+
+              <!-- Node 5: Tier 2 Local Inference SDK -->
+              <div id="node-t2" class="relative rounded-[4px] bg-[#111111] border border-[#333333] p-3.5 space-y-2">
+                <span id="port-t2-out" class="hidden md:block absolute right-1/4 -top-[5px] w-2.5 h-2.5 rounded-full bg-[#E4F52F]/80 ring-2 ring-[#050506]" title="Output: Valence (Est., 4s Window)"></span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-telemetry text-[10px] font-semibold uppercase tracking-[0.08em] text-[#E4F52F]">Tier 2 · Local Inference SDK</span>
+                  <span class="font-telemetry text-[10px] text-[#888888] whitespace-nowrap">4s Window</span>
+                </div>
+                <div class="font-display font-semibold text-[16px] text-[#F1F1F1]">Cognitive AI States (Estimated)</div>
+                <div class="grid grid-cols-3 gap-2 font-telemetry text-[11px] pt-0.5">
+                  <div class="bg-[#080808] border border-[#262626] p-1.5 rounded-[2px]"><span class="text-[#888888] block text-[10px]">VALENCE</span><span id="sdk-valence" class="text-[#E4F52F] font-semibold">0.62</span></div>
+                  <div class="bg-[#080808] border border-[#262626] p-1.5 rounded-[2px]"><span class="text-[#888888] block text-[10px]">FOCUS</span><span id="sdk-focus" class="text-[#F1F1F1] font-semibold">0.74</span></div>
+                  <div class="bg-[#080808] border border-[#262626] p-1.5 rounded-[2px]"><span class="text-[#888888] block text-[10px]">AROUSAL</span><span id="sdk-arousal" class="text-[#CCCCCC] font-semibold">0.51</span></div>
+                </div>
+              </div>
+
+              <!-- Node 6: Tangible Companion + Custom GLSL -->
+              <div id="node-hid" class="relative rounded-[4px] bg-[#111111] border border-[#333333] p-3.5 space-y-2">
+                <span id="port-hid-out" class="hidden md:block absolute right-1/4 -top-[5px] w-2.5 h-2.5 rounded-full bg-[#E5E5E5] ring-2 ring-[#050506]" title="Output: HID Dial Twist (Deliberate Channel)"></span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-telemetry text-[10px] font-semibold uppercase tracking-[0.08em] text-[#AAAAAA]">Tangible · USB HID</span>
+                  <span class="font-telemetry text-[10px] text-[#F1F1F1] whitespace-nowrap">Deliberate Channel</span>
+                </div>
+                <div class="font-display font-semibold text-[16px] text-[#F1F1F1]">Physical Dial &rarr; Helical Twist</div>
+                <div class="font-telemetry text-[11.5px]">
+                  <div class="flex justify-between mb-1"><span class="text-[#AAAAAA]">Dial Rotation (0&deg;–90&deg;)</span><span id="dial-val-lbl" class="text-[#F1F1F1]">42&deg;</span></div>
+                  <input id="slider-dial" type="range" min="0" max="90" step="1" value="42" oninput="state.dialTwist=parseFloat(this.value); syncLabels();" class="iui-range" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Sandboxed Custom JS / GLSL Drawer -->
+          <div id="code-drawer" class="hidden rounded-[4px] bg-[#0A0A0B] border border-[#333333] p-4 space-y-2">
+            <div class="flex items-center justify-between font-telemetry text-[11px]">
+              <span class="text-[#E4F52F] uppercase">Sandboxed Escape Hatch · Custom GLSL / JS Expression</span>
+              <button onclick="toggleCodeDrawer()" class="text-[#888888] hover:text-[#F1F1F1] cursor-pointer">Close &times;</button>
+            </div>
+            <pre class="font-telemetry text-[12px] text-[#CCCCCC] overflow-x-auto m-0 leading-[1.5]">// Uniforms automatically become typed Signal Wire ports
+uniform float u_alpha;    // N1 #1 Alpha (0..1 calibrated, quality-gated)
+uniform float u_valence;  // Local Inference SDK Valence (estimated)
+uniform float u_twist;    // USB HID Dial (0..90 deg)
+float radius = mix(0.4, 2.8, smoothstep(0.0, 1.0, u_alpha));</pre>
+          </div>
+        </div>
+
+        <!-- CONTROLS VIEW (FAMILIAR IUI-CREATIVE.COM EXPOSED SLIDER RAIL) -->
+        <div id="pane-controls" class="hidden flex-1 space-y-3">
+          <div class="bg-[#111111] border border-[#262626] rounded-[4px] p-4 flex items-center justify-between">
+            <div>
+              <div class="font-telemetry text-[11px] uppercase text-[#E4F52F]">Exposed Parameters from Authored Graph</div>
+              <div class="text-[13px] text-[#AAAAAA]">Clean presentation sliders backed live by <span class="font-telemetry text-[#F1F1F1]">alpha_cylinder_ai.iui.json</span>.</div>
+            </div>
+            <button onclick="setStudioPane('graph')" class="px-3 py-1.5 rounded-[4px] border border-[#333333] text-[12px] font-telemetry text-[#F1F1F1] cursor-pointer">Edit Wires &nearr;</button>
+          </div>
+
+          <div id="manual-alpha-wrap" class="bg-[#111111] border border-[#333333] rounded-[4px] p-4 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[14px] font-medium text-[#F1F1F1]">Alpha Modulation (0–1 Normalized)</span>
+              <span id="ctrl-alpha-val" class="font-telemetry text-[13px] text-[#E4F52F]">0.68</span>
+            </div>
+            <input id="ctrl-slider-alpha" type="range" min="0" max="1" step="0.01" value="0.68" oninput="onManualAlpha(parseFloat(this.value))" class="iui-range" />
+            <div class="font-telemetry text-[11px] text-[#888888]">Wired from N1 #1 Alpha &rarr; EMA Smooth &rarr; Quality Gate (switch to Manual mode to override directly)</div>
+          </div>
+
+          <div class="bg-[#111111] border border-[#333333] rounded-[4px] p-4 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[14px] font-medium text-[#F1F1F1]">Helical Twist Angle (USB HID Dial)</span>
+              <span id="ctrl-dial-val" class="font-telemetry text-[13px] text-[#F1F1F1]">42&deg;</span>
+            </div>
+            <input id="ctrl-slider-dial" type="range" min="0" max="90" step="1" value="42" oninput="state.dialTwist=parseFloat(this.value); syncLabels();" class="iui-range" />
+            <div class="font-telemetry text-[11px] text-[#888888]">Deliberate physical channel — operates independently of EEG contact quality</div>
+          </div>
+
+          <div class="bg-[#111111] border border-[#333333] rounded-[4px] p-4 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[14px] font-medium text-[#F1F1F1]">Max Cylinder Radius Bound</span>
+              <span id="ctrl-maxr-val" class="font-telemetry text-[13px] text-[#E4F52F]">2.8 m</span>
+            </div>
+            <input id="ctrl-slider-maxr" type="range" min="1.4" max="3.6" step="0.1" value="2.8" oninput="state.maxRadius=parseFloat(this.value); syncLabels();" class="iui-range" />
+            <div class="font-telemetry text-[11px] text-[#888888]">Remap ceiling inside middle conditioning node (0.4 m &rarr; Max)</div>
+          </div>
+
+          <div class="bg-[#111111] border border-[#333333] rounded-[4px] p-4 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[14px] font-medium text-[#F1F1F1]">EMA Smoothing Time Constant (&tau;)</span>
+              <span id="ctrl-ema-val" class="font-telemetry text-[13px] text-[#F1F1F1]">1.0 s</span>
+            </div>
+            <input id="ctrl-slider-ema" type="range" min="0.1" max="3.0" step="0.1" value="1.0" oninput="state.emaTau=parseFloat(this.value); syncLabels();" class="iui-range" />
+            <div class="font-telemetry text-[11px] text-[#888888]">Suppresses fast noise while preserving responsive 60 fps visual glide</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= VIEW 3: REVIEW (LIVING MOMENTS DIFF & PROVENANCE) ================= -->
+  <main id="view-review" class="view-pane view-enter hidden flex-1 bg-[#000000]">
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-12 py-10 space-y-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <p class="font-telemetry text-[12px] uppercase tracking-[0.08em] text-[#E4F52F]">Review · Living Moments &amp; Three-Way Attribution</p>
+          <h2 class="font-display font-bold text-[30px] sm:text-[38px] text-[#F1F1F1]">Keep the difference. Compare patch, signal &amp; AI provenance.</h2>
+        </div>
+        <button id="btn-fork-moment" onclick="forkSelectedMoment()" class="iui-btn iui-btn-acid rounded-[4px] px-5 text-[14px] font-semibold cursor-pointer">Fork Compare B (M2) to Studio &rarr;</button>
+      </div>
+
+      <!-- Selectable Saved Moments Strip -->
+      <div class="space-y-2">
+        <div class="font-telemetry text-[11px] uppercase text-[#888888]">Saved Living Moments (Click any card to assign Compare B · Capture new moments live in Studio)</div>
+        <div id="review-moment-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Side-by-Side Comparison Stage -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="iui-panel p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="cmp-a-tag" class="font-telemetry text-[11px] uppercase text-[#AAAAAA]">MOMENT A · BASELINE</span>
+            <span id="cmp-a-badge" class="px-2 py-0.5 rounded-[2px] border border-[#666666] font-telemetry text-[10px] text-[#F1F1F1]">REPLAY · 92% SQI</span>
+          </div>
+          <div id="cmp-a-title" class="font-display font-semibold text-[20px] text-[#F1F1F1]">Alpha 0.34 &rarr; Titanium Monolith</div>
+          <div class="bg-[#050506] border border-[#262626] rounded-[4px] overflow-hidden h-[200px] flex items-center justify-center">
+            <img id="cmp-a-img" alt="Moment A visual capture" class="max-h-full w-auto object-contain hidden" />
+            <canvas id="cmp-a-canvas" width="460" height="200" class="w-full h-full block"></canvas>
+          </div>
+          <div id="cmp-a-meta" class="font-telemetry text-[11px] text-[#888888]">Graph v2.1 · Seed #4091 · Local 15s EEG Clip</div>
+        </div>
+
+        <div class="rounded-[4px] bg-[#111111] border-[1.5px] border-[#E4F52F] p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="cmp-b-tag" class="font-telemetry text-[11px] uppercase text-[#E4F52F]">MOMENT B · ACTIVE COMPARE</span>
+            <span id="cmp-b-badge" class="px-2 py-0.5 rounded-[2px] bg-[#E4F52F] font-telemetry text-[10px] font-semibold text-[#080808]">LIVE N1 · 94% SQI</span>
+          </div>
+          <div id="cmp-b-title" class="font-display font-semibold text-[20px] text-[#F1F1F1]">Alpha 0.68 &rarr; Translucent Glass Vessel</div>
+          <div class="bg-[#050506] border border-[#262626] rounded-[4px] overflow-hidden h-[200px] flex items-center justify-center">
+            <img id="cmp-b-img" alt="Moment B visual capture" class="max-h-full w-auto object-contain hidden" />
+            <canvas id="cmp-b-canvas" width="460" height="200" class="w-full h-full block"></canvas>
+          </div>
+          <div id="cmp-b-meta" class="font-telemetry text-[11px] text-[#888888]">Graph v2.1 · Seed #4091 · Verified EEG Shift</div>
+        </div>
+      </div>
+
+      <!-- Three-Way Attribution Diff Ledger -->
+      <div class="iui-panel p-5 space-y-3">
+        <div class="font-telemetry text-[11px] uppercase tracking-[0.07em] text-[#E4F52F]">Three-Way Attribution Diff (Designer Graph vs. Wearer Signal vs. Generative Model)</div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse font-telemetry text-[12px]">
+            <thead>
+              <tr class="border-b border-[#333333] text-[#888888] uppercase text-[11px]">
+                <th class="py-2.5 pr-4">Dimension</th>
+                <th id="diff-col-a" class="py-2.5 pr-4">Compare A (M1)</th>
+                <th id="diff-col-b" class="py-2.5 pr-4">Compare B (M2)</th>
+                <th class="py-2.5">Causal Attribution</th>
+              </tr>
+            </thead>
+            <tbody id="review-diff-rows" class="divide-y divide-[#222222]"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= VIEW 4: PRESENT (1-CLICK EXHIBITION / KIOSK MODE) ================= -->
+  <main id="view-present" class="view-pane view-enter hidden flex-1 flex flex-col bg-[#030304] relative">
+    <div class="max-w-[1440px] w-full mx-auto px-5 sm:px-12 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-5 space-y-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="pres-mode-badge" class="px-3 py-1 rounded-[2px] bg-[#E4F52F] text-[#080808] font-telemetry text-[11px] font-semibold uppercase">LIVE N1 · CONTACT GOOD (94%)</span>
+          <button onclick="toggleOperatorDrawer()" class="px-3 py-1 rounded-[2px] border border-[#333333] text-[#888888] hover:text-[#F1F1F1] font-telemetry text-[11px] uppercase cursor-pointer">Operator Drawer</button>
+        </div>
+        <h2 class="font-display font-bold text-[36px] sm:text-[48px] text-[#F1F1F1]">Your brain state modulates form. The dial sets twist.</h2>
+        <p class="text-[15px] leading-[1.65] text-[#AAAAAA]">
+          <strong class="text-[#F1F1F1]">Honest visitor framing:</strong> Nuromova N1 estimates forehead alpha rhythm locally—never mind-reading. Turn the physical dial to rotate helical structure; signal quality is always visible.
+        </p>
+
+        <div class="grid grid-cols-3 gap-4 pt-2 border-t border-[#262626]">
+          <div>
+            <div class="font-telemetry text-[10px] uppercase text-[#888888]">Alpha (0–1)</div>
+            <div id="pres-alpha" class="font-display font-bold text-[30px] text-[#E4F52F]">0.68</div>
+          </div>
+          <div>
+            <div class="font-telemetry text-[10px] uppercase text-[#888888]">HID Dial</div>
+            <div id="pres-dial" class="font-display font-bold text-[30px] text-[#F1F1F1]">42&deg;</div>
+          </div>
+          <div>
+            <div class="font-telemetry text-[10px] uppercase text-[#888888]">Contact SQI</div>
+            <div id="pres-sqi" class="font-display font-bold text-[30px] text-[#F1F1F1]">94% OK</div>
+          </div>
+        </div>
+
+        <div class="bg-[#111111] border border-[#262626] rounded-[4px] p-4 space-y-2">
+          <div class="flex justify-between font-telemetry text-[11px] text-[#AAAAAA]">
+            <span>TANGIBLE DIAL SIMULATOR (DELIBERATE CONTROL)</span>
+            <span id="pres-dial-lbl" class="text-[#F1F1F1]">42&deg;</span>
+          </div>
+          <input id="pres-slider-dial" type="range" min="0" max="90" step="1" value="42" oninput="state.dialTwist=parseFloat(this.value); syncLabels();" class="iui-range" />
+        </div>
+
+        <!-- Protected Operator Drawer (Hidden until toggled) -->
+        <div id="operator-drawer" class="hidden bg-[#111111] border border-[#444444] rounded-[4px] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between font-telemetry text-[10.5px] text-[#E4F52F] uppercase">
+            <span>Protected Operator Controls · Target Reset &le;15s</span>
+            <button onclick="toggleOperatorDrawer()" class="text-[#888888] hover:text-[#F1F1F1] cursor-pointer">Hide</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="resetVisitorSession()" class="iui-btn iui-btn-acid rounded-[4px] px-2.5 text-[11px] font-telemetry font-semibold whitespace-nowrap cursor-pointer">Clean Session Reset</button>
+            <button onclick="toggleContactDrop()" class="iui-btn iui-btn-outline rounded-[4px] px-2.5 text-[11px] font-telemetry whitespace-nowrap cursor-pointer">Toggle Contact Drop</button>
+            <button onclick="switchRoute('studio')" class="iui-btn iui-btn-outline rounded-[4px] px-2.5 text-[11px] font-telemetry whitespace-nowrap cursor-pointer">Return to Studio</button>
+          </div>
+          <div id="op-session-id" class="font-telemetry text-[10.5px] text-[#888888] whitespace-nowrap">Session SESS-01 · Isolated buffer · Zero carryover</div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="rounded-[4px] border border-[#2B2B2B] bg-[#000000] p-4">
+          <canvas id="present-3d-canvas" width="760" height="500" class="w-full h-[380px] sm:h-[480px] block"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= MODAL: CONNECT NUROMOVA N1 & IUI LINK COMPANION ================= -->
+  <div id="connect-modal" class="hidden fixed inset-0 z-50 bg-[#000000]/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeConnectModal()">
+    <div class="w-full max-w-[860px] bg-[#101010] border border-[#454545] rounded-[8px] overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 border-b border-[#333333] flex items-center justify-between">
+        <span class="font-telemetry text-[12px] uppercase tracking-[0.07em] text-[#F1F1F1]">Device Connection · Nuromova N1 &amp; IUI Link Companion</span>
+        <button onclick="closeConnectModal()" aria-label="Close modal" class="text-[#AAAAAA] hover:text-[#F1F1F1] text-[20px] leading-none px-2 py-1 cursor-pointer">&times;</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12">
+        <div class="md:col-span-5 bg-[#050506] border-b md:border-b-0 md:border-r border-[#2B2B2B] p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="font-telemetry text-[11px] uppercase text-[#E4F52F]">Multi-Instance Headsets</div>
+            <svg viewBox="0 0 320 180" class="w-full h-auto block rounded-[4px] border border-[#222222] bg-[#030304]">
+              <path d="M55 128 C55 62, 102 34, 160 34 C218 34, 265 62, 265 128" stroke="#F1F1F1" stroke-width="2" fill="none"/>
+              <rect x="112" y="28" width="96" height="22" rx="5" fill="#161616" stroke="#F1F1F1" stroke-width="1.4"/>
+              <rect x="122" y="45" width="18" height="8" rx="2" fill="#E4F52F"/>
+              <rect x="180" y="45" width="18" height="8" rx="2" fill="#E4F52F"/>
+              <rect x="154" y="34" width="12" height="10" rx="2" fill="#1B1B1B" stroke="#F0CE84" stroke-width="1.2"/>
+              <text x="86" y="156" fill="#888888" font-family="IBM Plex Mono, monospace" font-size="11">FP1/FP2 500Hz · IMU 52Hz</text>
+            </svg>
+          </div>
+          <div class="space-y-2">
+            <button onclick="toggleSecondN1()" id="btn-add-n1-2" class="iui-btn iui-btn-outline rounded-[4px] w-full text-[12px] font-telemetry cursor-pointer">+ Add N1 #2 (Inter-Brain Sync)</button>
+            <div id="modal-n1-slots" class="font-telemetry text-[11px] text-[#888888]">Active Slots: N1 #1 (Solo Default)</div>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 p-6 space-y-4">
+          <div>
+            <h3 class="font-display font-bold text-[30px] text-[#F1F1F1]">Nuromova N1</h3>
+            <p class="text-[13px] text-[#AAAAAA]">Dual-Channel Wearable EEG + 6-Axis IMU · Local Inference SDK</p>
+          </div>
+          <dl class="divide-y divide-[#2B2B2B] border-y border-[#2B2B2B] text-[13px]">
+            <div class="py-2.5 flex justify-between gap-4"><dt class="text-[#AAAAAA]">Bluetooth Link (N1 #1)</dt><dd id="m-ble-status" class="font-telemetry text-[#E4F52F]">Connected · 500 Hz</dd></div>
+            <div class="py-2.5 flex justify-between gap-4"><dt class="text-[#AAAAAA]">Electrode Contact</dt><dd id="m-sqi-status" class="font-telemetry text-[#F1F1F1]">94% Good · 60 Hz Notch</dd></div>
+            <div class="py-2.5 flex justify-between gap-4"><dt class="text-[#AAAAAA]">Local Inference SDK</dt><dd class="font-telemetry text-[#E4F52F]">Loaded Locally (6 Models)</dd></div>
+            <div class="py-2.5 flex justify-between gap-4"><dt class="text-[#AAAAAA]">IUI Link DCC Bridge</dt><dd id="m-osc-status" class="font-telemetry text-[#F1F1F1]">OSC :9000 · UE5/TD Ready</dd></div>
+            <div class="py-2.5 flex justify-between gap-4"><dt class="text-[#AAAAAA]">Raw EEG Privacy</dt><dd class="font-telemetry text-[#AAAAAA]">100% Local · Zero Cloud Egress</dd></div>
+          </dl>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button onclick="setMode('LIVE'); closeConnectModal(); showToast('Nuromova N1 #1 active (Simulated Bench Stream)');" class="iui-btn iui-btn-mono rounded-[4px] px-4 text-[14px] font-bold cursor-pointer">Use Live N1 Stream</button>
+            <button onclick="setMode('REPLAY'); switchRoute('studio'); closeConnectModal(); showToast('Switched to Scrubbable Replay EEG Deck');" class="iui-btn iui-btn-outline rounded-[4px] px-4 text-[14px] font-medium cursor-pointer">Use Replay EEG Deck</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-[4px] bg-[#E4F52F] text-[#080808] font-telemetry text-[12px] font-semibold uppercase tracking-[0.05em] opacity-0 pointer-events-none transition-all duration-200"></div>
+
+</div>
+
+<script>
+// ================= CENTRAL APPLICATION STATE =================
+const state = {
+  route: 'explore',
+  studioPane: 'graph',
+  mode: 'LIVE', // LIVE | REPLAY | MANUAL
+  notchHz: '60',
+  contactDropped: false,
+  gatePolicy: 'neutral', // neutral | hold
+  held: false,
+  secondN1: false,
+  sessionNum: 1,
+
+  // Live signal parameters
+  t: 0,
+  replayTime: 12.4,
+  replayPlaying: true,
+  rawAlpha: 0.68,
+  smoothAlpha: 0.68,
+  lastValidAlpha: 0.68,
+  manualAlpha: 0.68,
+  valenceEst: 0.62,
+  focusEst: 0.74,
+  arousalEst: 0.51,
+  sqi: 0.94,
+
+  // Conditioning & tangible controls
+  emaTau: 1.0,
+  minRadius: 0.4,
+  maxRadius: 2.8,
+  neutralRadius: 1.20,
+  liveRadius: 1.94,
+  dialTwist: 42,
+
+  // 3D Camera orbit
+  orbitYaw: 0.35,
+  orbitPitch: 0.38,
+  dragging: false,
+  lastPointerX: 0,
+  lastPointerY: 0,
+
+  // Rolling waveform history
+  eegHistory: Array.from({ length: 140 }, (_, i) => Math.sin(i * 0.28) * 0.45),
+  alphaHistory: Array.from({ length: 140 }, () => 0.68),
+  validHistory: Array.from({ length: 140 }, () => true),
+
+  // AI Render state
+  aiTimer: null,
+  aiReqSeq: 100,
+  aiSeed: 4091,
+
+  // Living Moments store
+  moments: [
+    {
+      id: 'M1',
+      tag: 'BASELINE CAPTURE · 14:22:08',
+      title: 'Alpha 0.34 -> Titanium Monolith',
+      mode: 'REPLAY',
+      sqi: 92,
+      notch: '60 Hz',
+      alpha: 0.34,
+      valence: 0.48,
+      dial: 42,
+      radius: 1.18,
+      seed: 4091,
+      graph: 'alpha_cylinder_v2.1.iui.json',
+      prompt: '66% Titanium / 34% Glass',
+      imgData: null,
+    },
+    {
+      id: 'M2',
+      tag: 'LIVE N1 CAPTURE · 14:26:41',
+      title: 'Alpha 0.68 -> Translucent Glass Vessel',
+      mode: 'LIVE',
+      sqi: 94,
+      notch: '60 Hz',
+      alpha: 0.68,
+      valence: 0.62,
+      dial: 42,
+      radius: 1.94,
+      seed: 4091,
+      graph: 'alpha_cylinder_v2.1.iui.json',
+      prompt: '32% Titanium / 68% Glass',
+      imgData: null,
+    },
+  ],
+  compareA: 0,
+  compareB: 1,
+};
+
+// ================= EXPLORE INTERACTIVE DATA =================
+const archLayers = [
+  {
+    id: 'L1', tag: 'L1 · INPUT & CONNECTIVITY', title: 'Nuromova N1 #1..N + Multimodal Companions',
+    summary: 'Web-First Studio (WebBLE, WebHID, WebMIDI, WebSerial) + optional IUI Link native BLE & bridge tray app.',
+    chips: ['Multi-N1 Source Nodes', 'Scrubbable Replay Deck', 'HID / MIDI / Serial / OSC'],
+    detail: 'Every N1 headband is an instantiable Source Node (2-ch 500 Hz FP1/FP2 + 52 Hz 6-axis IMU + wear ratios). The built-in Scrubbable Replay Deck enables headset-free graph tuning, while companion adapters unify tangible physical control with EEG modulation.'
+  },
+  {
+    id: 'L2', tag: 'L2 · TWO-TIER DATA LAYER', title: 'Fast Local DSP + Nuromova Local Inference SDK',
+    summary: 'Adaptive 50/60 Hz Notch + AutoSQI (<150ms) · 4s Local Cognitive AI · Dual-Pin 0–1/Raw Calibration.',
+    chips: ['5 Bands + Asymmetry + IMU', 'Local Inference SDK (Est.)', '20s Baseline / Auto-Range'],
+    detail: 'Both Tier 1 local DSP and Tier 2 Nuromova Cognitive AI (Focus, Arousal, Valence, Pressure, Fatigue, Energy—all explicitly labeled estimated) execute 100% locally. Dual-Pin outputs give cross-wearer 0–1 portability alongside raw physical microvolt pins.'
+  },
+  {
+    id: 'L3', tag: 'L3 · AUTHORING ENGINE', title: 'Hybrid Quality-Aware Signal + Trigger Graph',
+    summary: 'Dockable Controls <-> Graph Workspace · Live Wire Sparklines · Amber Contact-Drop Guards.',
+    chips: ['Signal Wires {val, valid, sqi}', 'Discrete Trigger Pulses', 'Subgraphs + Custom JS/GLSL'],
+    detail: 'Continuous Signal Wires carry quality metadata so electrode lift gracefully freezes or fades to neutral instead of exploding geometry. Discrete Trigger Wires fire committed AI renders or snapshots on physical button presses, double-blinks, or threshold-with-dwell.'
+  },
+  {
+    id: 'L4', tag: 'L4 · OUTPUTS & DELIVERY', title: 'Pluggable Sinks, Dual Delivery & Living Moments',
+    summary: '60 fps 2D/3D/Shaders · Provider-Agnostic AI · DCC Bridges · 1-Click Publish / Present & Review Diff.',
+    chips: ['WebGL 3D & GLSL Shaders', 'Viewport-to-AI + Prompt Mix', 'Publish Kiosk + Review Diff'],
+    detail: 'All output destinations implement a uniform OutputSink contract. Designers export .glb/.mp4/.png or live OSC into UE5/TouchDesigner/Blender/Rhino, or click Publish / Present for an honest exhibition kiosk backed by Living Moment provenance.'
+  }
+];
+
+const workstreams = [
+  { code: 'WS-A', name: 'Hardware Connectivity & IUI Link', contract: 'N1 BLE (#1..N), HID/MIDI/Serial -> RawDeviceFrame; OutputSink -> Local OSC / WS / MIDI', phase: 'P1', label: 'PHASE 1 -> 2' },
+  { code: 'WS-B', name: 'Two-Tier Data Layer & Replay Deck', contract: 'Tier 1 Local DSP (50/60 Hz Notch, AutoSQI, IMU) + Tier 2 Local Inference SDK + Dual-Pin Cal', phase: 'P1', label: 'PHASE 1 -> 2' },
+  { code: 'WS-C', name: 'Hybrid Signal+Trigger Graph & Studio', contract: 'Quality-aware DAG runtime, Conditioning/Sync nodes, Subgraphs, Custom JS/GLSL, Controls <-> Graph', phase: 'P1', label: 'PHASE 1 -> 2' },
+  { code: 'WS-D', name: '60 fps Procedural 2D/3D & Shaders', contract: 'Parametric WebGL/WebGPU scenes, GLSL sinks, Color/Depth Media Wires, .glb/.mp4 export', phase: 'P2', label: 'PHASE 1 -> 2' },
+  { code: 'WS-E', name: 'Provider-Agnostic Generative AI Sinks', contract: 'Server-key AI gateway, Viewport-to-AI Bridge, Signal-to-Prompt Mixer, optional Live Diffusion', phase: 'P2', label: 'PHASE 1 -> 2' },
+  { code: 'WS-F', name: 'Dual Delivery, Living Moments & SaaS', contract: '1-Click Publish/Present Kiosk, Living Moments Review diff/fork, N1 unlock & Pro/Studio tiers', phase: 'P3', label: 'PHASE 1 -> 3' },
+];
+
+let expandedLayer = 'L2';
+function renderArchLayers() {
+  const el = document.getElementById('arch-layers-list');
+  el.innerHTML = archLayers.map(l => {
+    const open = expandedLayer === l.id;
+    return `
+      <div onclick="expandedLayer='${l.id}'; renderArchLayers();" class="rounded-[4px] p-4 sm:p-5 cursor-pointer transition-colors ${open ? 'bg-[#181B08] border border-[#E4F52F]' : 'bg-[#0A0A0B] border border-[#2B2B2B] hover:border-[#444444]'}">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-5">
+            <div class="font-telemetry text-[11px] uppercase tracking-[0.07em] ${open ? 'text-[#E4F52F]' : 'text-[#AAAAAA]'}">${l.tag}</div>
+            <div class="font-display font-semibold text-[19px] text-[#F1F1F1] mt-0.5">${l.title}</div>
+          </div>
+          <div class="lg:col-span-7 flex flex-wrap gap-2">
+            ${l.chips.map(c => `<span class="px-3 py-1.5 rounded-[2px] bg-[#161616] border border-[#333333] font-telemetry text-[11px] text-[#F1F1F1]">${c}</span>`).join('')}
+          </div>
+        </div>
+        ${open ? `<p class="mt-4 pt-4 border-t border-[#333814] text-[14px] leading-[1.6] text-[#DDDDDD] max-w-[92ch]">${l.detail}</p>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function filterWS(phase) {
+  document.querySelectorAll('.ws-filter-btn').forEach(b => {
+    const act = b.dataset.wsFilter === phase;
+    b.className = `ws-filter-btn iui-btn rounded-[4px] px-3 text-[12px] font-telemetry cursor-pointer ${act ? 'iui-btn-acid font-semibold' : 'iui-btn-outline'}`;
+  });
+  const rows = phase === 'ALL' ? workstreams : workstreams.filter(w => {
+    if (phase === 'P1') return ['WS-A','WS-B','WS-C','WS-D','WS-E','WS-F'].includes(w.code);
+    if (phase === 'P2') return ['WS-A','WS-B','WS-C','WS-D','WS-E'].includes(w.code);
+    return w.code === 'WS-F' || w.code === 'WS-A';
+  });
+  document.getElementById('workstreams-table').innerHTML = rows.map(w => `
+    <div class="py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+      <div class="md:col-span-1 font-telemetry text-[12px] font-semibold text-[#E4F52F]">${w.code}</div>
+      <div class="md:col-span-3 font-display font-semibold text-[16px] text-[#F1F1F1]">${w.name}</div>
+      <div class="md:col-span-6 text-[13px] text-[#AAAAAA]">${w.contract}</div>
+      <div class="md:col-span-2 md:text-right font-telemetry text-[11px] text-[#CCCCCC]">${w.label}</div>
+    </div>
+  `).join('');
+}
+
+function inspectN1Part(part) {
+  const copy = {
+    eeg: ['FP1 / FP2 Dry Ag/AgCl Electrodes · 500 Hz', 'Dual-channel forehead acquisition (~33 BLE packets/s) feeding Tier 1 local bandpass + adaptive 50/60 Hz notch + AutoSQI and Tier 2 4-second Local Inference SDK windows.'],
+    imu: ['6-Axis IMU · ~52 Hz', 'Synchronized Acc X/Y/Z + Gyro X/Y/Z for motion-artifact gating in AutoSQI and intentional head-tilt, nod, or kinetic energy creative pins.'],
+    ble: ['BLE Multi-Instance Transport (N1 #1..N)', 'Direct Chrome/Edge Web Bluetooth for zero-install onboarding, plus optional IUI Link tray companion for native OS BLE auto-reconnect and multi-headset Inter-Brain Sync.'],
+    wear: ['Electrode Contact Ratios & Wear Detection', 'Real-time per-electrode contact ratios drive Quality-Aware Signal Wires—automatically switching wires to amber dashed when contact drops.'],
+  }[part];
+  document.getElementById('n1-inspector-readout').innerHTML = `<span class="font-telemetry text-[11px] uppercase text-[#E4F52F] block mb-1">${copy[0]}</span>${copy[1]}`;
+}
+
+let exploreNotchHz = 60;
+function setExploreNotch(hz) {
+  exploreNotchHz = hz;
+  document.getElementById('exp-notch-50').className = `iui-btn rounded-[4px] px-3.5 text-[12px] font-telemetry cursor-pointer ${hz === 50 ? 'iui-btn-acid font-semibold' : 'iui-btn-outline'}`;
+  document.getElementById('exp-notch-60').className = `iui-btn rounded-[4px] px-3.5 text-[12px] font-telemetry cursor-pointer ${hz === 60 ? 'iui-btn-acid font-semibold' : 'iui-btn-outline'}`;
+  document.getElementById('exp-notch-status').textContent = `NOTCH ACTIVE: ${hz} HZ · ALPHA PEAK ${state.smoothAlpha.toFixed(2)}`;
+  drawExplorePsd();
+}
+
+function drawExplorePsd() {
+  const c = document.getElementById('explore-psd-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#040405';
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle grid
+  ctx.strokeStyle = '#181818';
+  ctx.lineWidth = 1;
+  for (let x = 72; x < W; x += 72) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 44; y < H; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  const bands = [
+    { name: 'DELTA 0.5-4Hz', val: 0.34, active: false },
+    { name: 'THETA 4-8Hz', val: 0.46, active: false },
+    { name: 'ALPHA 8-12Hz', val: Math.max(0.25, state.smoothAlpha), active: true },
+    { name: 'BETA 12-30Hz', val: 0.52, active: false },
+    { name: 'GAMMA 30-45Hz', val: 0.24, active: false },
+  ];
+  bands.forEach((b, i) => {
+    const bx = 36 + i * 112;
+    const bh = Math.round(b.val * 145);
+    const by = H - 34 - bh;
+    ctx.fillStyle = b.active ? 'rgba(228, 245, 47, 0.22)' : '#141416';
+    ctx.strokeStyle = b.active ? '#E4F52F' : '#333333';
+    ctx.lineWidth = b.active ? 1.8 : 1;
+    ctx.fillRect(bx, by, 84, bh);
+    ctx.strokeRect(bx, by, 84, bh);
+    ctx.fillStyle = b.active ? '#E4F52F' : '#888888';
+    ctx.font = '11px "IBM Plex Mono", monospace';
+    ctx.fillText(b.name.split(' ')[0], bx + 8, H - 14);
+    ctx.fillText(b.val.toFixed(2), bx + 8, by - 6);
+  });
+
+  // Notch filter indicator line (50 Hz vs 60 Hz)
+  const nx = exploreNotchHz === 50 ? 616 : 668;
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = '#F0CE84';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(nx, 16); ctx.lineTo(nx, H - 30); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#F0CE84';
+  ctx.font = '11px "IBM Plex Mono", monospace';
+  ctx.fillText(`${exploreNotchHz}Hz NOTCH`, nx - 38, H - 14);
+}
+
+// ================= NAVIGATION & MODALS =================
+function switchRoute(route) {
+  state.route = route;
+  document.querySelectorAll('.view-pane').forEach(p => p.classList.add('hidden'));
+  document.getElementById(`view-${route}`).classList.remove('hidden');
+  document.querySelectorAll('.nav-tab').forEach(b => {
+    const act = b.dataset.route === route;
+    b.className = `nav-tab px-3 py-2 text-[14px] rounded-[4px] cursor-pointer transition-colors ${act ? 'text-[#E4F52F] bg-[#1C1F04] font-semibold' : 'text-[#AAAAAA] hover:text-[#F1F1F1]'}`;
+  });
+  if (route === 'review') renderReview();
+  if (route === 'explore') drawExplorePsd();
+  if (window.location.hash !== `#${route}`) {
+    history.replaceState(null, '', `#${route}`);
+  }
+  window.scrollTo(0, 0);
+  if (route === 'studio' && state.studioPane === 'graph') requestAnimationFrame(drawGraphWires);
+}
+
+function setStudioPane(pane) {
+  state.studioPane = pane;
+  document.getElementById('pane-graph').classList.toggle('hidden', pane !== 'graph');
+  document.getElementById('pane-controls').classList.toggle('hidden', pane !== 'controls');
+  document.querySelectorAll('.pane-btn').forEach(b => {
+    const act = b.dataset.paneBtn === pane;
+    b.className = `pane-btn px-3.5 py-1.5 rounded-[2px] font-telemetry text-[11px] font-semibold uppercase cursor-pointer ${act ? 'bg-[#E4F52F] text-[#080808]' : 'text-[#AAAAAA] hover:text-[#F1F1F1]'}`;
+  });
+  if (pane === 'graph') requestAnimationFrame(drawGraphWires);
+}
+
+function openConnectModal() { document.getElementById('connect-modal').classList.remove('hidden'); }
+function closeConnectModal() { document.getElementById('connect-modal').classList.add('hidden'); }
+function toggleCodeDrawer() { document.getElementById('code-drawer').classList.toggle('hidden'); }
+function toggleOperatorDrawer() { document.getElementById('operator-drawer').classList.toggle('hidden'); }
+
+function toggleSecondN1() {
+  state.secondN1 = !state.secondN1;
+  document.getElementById('btn-add-n1-2').textContent = state.secondN1 ? 'Remove N1 #2 (Return to Solo)' : '+ Add N1 #2 (Inter-Brain Sync)';
+  document.getElementById('modal-n1-slots').textContent = state.secondN1 ? 'Active Slots: N1 #1 + N1 #2 (Inter-Brain Synchrony Enabled)' : 'Active Slots: N1 #1 (Solo Default)';
+  document.getElementById('interbrain-strip').classList.toggle('hidden', !state.secondN1);
+  showToast(state.secondN1 ? 'N1 #2 Added · Inter-Brain Synchrony Active' : 'Returned to Solo N1 #1');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('opacity-0');
+  t.classList.add('opacity-100');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { t.classList.remove('opacity-100'); t.classList.add('opacity-0'); }, 2400);
+}
+
+// ================= STUDIO SIGNAL CONTROLS =================
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    const act = b.dataset.modeBtn === mode;
+    b.className = `mode-btn px-2.5 py-1 rounded-[2px] font-telemetry text-[11px] font-semibold uppercase cursor-pointer ${act ? 'bg-[#E4F52F] text-[#080808]' : 'text-[#AAAAAA] hover:text-[#F1F1F1]'}`;
+  });
+  document.getElementById('replay-bar').classList.toggle('hidden', mode !== 'REPLAY');
+  if (mode === 'MANUAL') state.contactDropped = false;
+  syncLabels();
+}
+
+function setNotch(val) {
+  state.notchHz = val;
+  document.getElementById('m-sqi-status').textContent = `${Math.round(state.sqi * 100)}% Good · ${val === 'AUTO' ? 'Auto' : val + ' Hz'} Notch`;
+  showToast(`Mains Notch Filter set to ${val === 'AUTO' ? 'Auto-Detect' : val + ' Hz'}`);
+  syncLabels();
+}
+
+function toggleContactDrop() {
+  if (state.mode === 'MANUAL') {
+    showToast('Switch to Live N1 or Replay mode to test EEG contact drop');
+    return;
+  }
+  state.contactDropped = !state.contactDropped;
+  showToast(state.contactDropped ? 'Electrode Contact Dropped — Quality Gate Active' : 'Electrode Contact Restored (94% SQI)');
+  syncLabels();
+}
+
+function toggleHold() {
+  state.held = !state.held;
+  document.getElementById('hud-hold-badge').classList.toggle('hidden', !state.held);
+  document.getElementById('btn-hold').textContent = state.held ? 'Resume [Space]' : 'Hold [Space]';
+  showToast(state.held ? 'Signal & Viewport Held' : 'Live Signal Resumed');
+}
+
+function runCalibration() {
+  const ov = document.getElementById('hud-cal-overlay');
+  const bar = document.getElementById('cal-bar');
+  ov.classList.remove('hidden');
+  let p = 0;
+  const iv = setInterval(() => {
+    p += 8;
+    bar.style.width = `${Math.min(100, p)}%`;
+    if (p >= 100) {
+      clearInterval(iv);
+      ov.classList.add('hidden');
+      bar.style.width = '0%';
+      showToast('20s Baseline Locked · Cross-Wearer 0–1 Range Calibrated');
+    }
+  }, 150);
+}
+
+function toggleReplayPlay() {
+  state.replayPlaying = !state.replayPlaying;
+  document.getElementById('btn-replay-play').textContent = state.replayPlaying ? 'PAUSE' : 'PLAY';
+}
+
+function scrubReplay(sec) {
+  state.replayTime = sec;
+  document.getElementById('replay-time').textContent = `00:${sec.toFixed(1).padStart(4, '0')}`;
+}
+
+function onManualAlpha(v) {
+  if (state.mode !== 'MANUAL') setMode('MANUAL');
+  state.manualAlpha = v;
+  state.smoothAlpha = v;
+  syncLabels();
+}
+
+function resetVisitorSession() {
+  state.sessionNum++;
+  state.dialTwist = 42;
+  state.contactDropped = false;
+  state.held = false;
+  document.getElementById('op-session-id').textContent = `Session SESS-0${state.sessionNum} · Reset in 0.4s · Buffers isolated`;
+  syncLabels();
+  showToast(`Session SESS-0${state.sessionNum} Reset Cleanly`);
+}
+
+// ================= TRIGGERED GENERATIVE AI RENDER =================
+function triggerAiRender() {
+  const offline = document.getElementById('chk-offline-cache').checked;
+  const statusPill = document.getElementById('ai-status-pill');
+  const btn = document.getElementById('btn-ai-render');
+  const cancelBtn = document.getElementById('btn-ai-cancel');
+  const sinkNode = document.getElementById('node-sink');
+
+  if (sinkNode) {
+    sinkNode.classList.add('border-[#E4F52F]');
+    setTimeout(() => sinkNode.classList.remove('border-[#E4F52F]'), 600);
+  }
+
+  if (state.aiTimer) clearTimeout(state.aiTimer);
+  btn.disabled = true;
+  cancelBtn.classList.remove('hidden');
+  statusPill.textContent = offline ? 'NETWORK OFFLINE · LOADING CACHE...' : 'QUEUED -> RENDERING DEPTH+PROMPT...';
+  statusPill.className = 'font-telemetry text-[11px] text-[#F0CE84]';
+
+  state.aiTimer = setTimeout(() => {
+    state.aiReqSeq++;
+    btn.disabled = false;
+    cancelBtn.classList.add('hidden');
+    const box = document.getElementById('ai-result-box');
+    box.classList.remove('hidden');
+    const pctGlass = Math.round(state.smoothAlpha * 100);
+    const pctTi = 100 - pctGlass;
+
+    // Draw crisp stylized concept study preview into thumbnail canvas
+    const tc = document.getElementById('ai-render-thumb');
+    const tctx = tc.getContext('2d');
+    const g = tctx.createLinearGradient(0, 0, 96, 64);
+    g.addColorStop(0, offline ? '#2A2210' : '#0E1208');
+    g.addColorStop(1, '#1C1C22');
+    tctx.fillStyle = g;
+    tctx.fillRect(0, 0, 96, 64);
+    tctx.strokeStyle = offline ? '#F0CE84' : '#E4F52F';
+    tctx.lineWidth = 1.4;
+    const rx = 14 + (state.liveRadius / 3.2) * 24;
+    tctx.beginPath(); tctx.ellipse(48, 20, rx, 7, 0, 0, Math.PI * 2); tctx.stroke();
+    tctx.beginPath(); tctx.ellipse(48, 46, rx, 7, 0, 0, Math.PI * 2); tctx.stroke();
+    tctx.beginPath(); tctx.moveTo(48 - rx, 20); tctx.lineTo(48 - rx, 46); tctx.moveTo(48 + rx, 20); tctx.lineTo(48 + rx, 46); tctx.stroke();
+
+    document.getElementById('ai-result-title').textContent = `${pctTi}% Titanium / ${pctGlass}% Glass Study`;
+    const badge = document.getElementById('ai-result-badge');
+    if (offline) {
+      badge.textContent = 'CACHED FALLBACK';
+      badge.className = 'font-telemetry text-[10px] px-1.5 py-0.5 rounded-[2px] bg-[#3D2E0E] text-[#F0CE84] border border-[#F0CE84]';
+      statusPill.textContent = `CACHED · REQ #${state.aiReqSeq}`;
+      statusPill.className = 'font-telemetry text-[11px] text-[#F0CE84]';
+      showToast('Offline Fallback Loaded — Explicitly Labeled CACHED');
+    } else {
+      badge.textContent = 'LIVE MODEL';
+      badge.className = 'font-telemetry text-[10px] px-1.5 py-0.5 rounded-[2px] bg-[#1C1F04] text-[#E4F52F] border border-[#E4F52F]/50';
+      statusPill.textContent = `DONE · SEED #${state.aiSeed}`;
+      statusPill.className = 'font-telemetry text-[11px] text-[#E4F52F]';
+      showToast(`Committed AI Render #REQ-${state.aiReqSeq} (Seed #${state.aiSeed})`);
+    }
+    document.getElementById('ai-result-meta').textContent = `Seed #${state.aiSeed} · r=${state.liveRadius.toFixed(2)}m · Req #REQ-${state.aiReqSeq}`;
+    state.aiTimer = null;
+  }, 1100);
+}
+
+function cancelAiRender() {
+  if (state.aiTimer) { clearTimeout(state.aiTimer); state.aiTimer = null; }
+  document.getElementById('btn-ai-render').disabled = false;
+  document.getElementById('btn-ai-cancel').classList.add('hidden');
+  document.getElementById('ai-status-pill').textContent = 'CANCELLED · READY';
+  document.getElementById('ai-status-pill').className = 'font-telemetry text-[11px] text-[#AAAAAA]';
+  showToast('AI Render Request Cancelled Cleanly');
+}
+
+// ================= LIVING MOMENTS (SAVE -> REVIEW -> FORK) =================
+function saveLivingMoment() {
+  const c = document.getElementById('studio-3d-canvas');
+  const imgData = c.toDataURL('image/png');
+  const now = new Date();
+  const ts = now.toTimeString().slice(0, 8);
+  const idx = state.moments.length + 1;
+  const pctGlass = Math.round(state.smoothAlpha * 100);
+  const pctTi = 100 - pctGlass;
+  const m = {
+    id: `M${idx}`,
+    tag: `CAPTURED · ${ts}`,
+    title: `Alpha ${state.smoothAlpha.toFixed(2)} -> ${pctGlass >= 50 ? 'Glass' : 'Titanium'} Cylinder`,
+    mode: state.mode,
+    sqi: Math.round(state.sqi * 100),
+    notch: state.notchHz === 'AUTO' ? 'Auto' : `${state.notchHz} Hz`,
+    alpha: Number(state.smoothAlpha.toFixed(2)),
+    valence: Number(state.valenceEst.toFixed(2)),
+    dial: Math.round(state.dialTwist),
+    radius: Number(state.liveRadius.toFixed(2)),
+    seed: state.aiSeed,
+    graph: 'alpha_cylinder_v2.1.iui.json',
+    prompt: `${pctTi}% Titanium / ${pctGlass}% Glass`,
+    imgData,
+  };
+  state.moments.push(m);
+  state.compareB = state.moments.length - 1;
+  document.getElementById('nav-moment-count').textContent = `(${state.moments.length})`;
+  showToast(`Saved Living Moment ${m.id} — Ready to Diff in Review`);
+}
+
+function renderReview() {
+  const cardsEl = document.getElementById('review-moment-cards');
+  cardsEl.innerHTML = state.moments.map((m, i) => {
+    const isA = i === state.compareA, isB = i === state.compareB;
+    const roleLabel = isA ? `COMPARE A · ${m.id}` : isB ? `COMPARE B · ${m.id}` : m.id;
+    return `
+      <div onclick="state.compareB=${i}; renderReview();" class="rounded-[4px] p-3.5 cursor-pointer transition-colors ${isB ? 'bg-[#1C1F04] border border-[#E4F52F]' : isA ? 'bg-[#161618] border border-[#666666]' : 'bg-[#111111] border border-[#2B2B2B] hover:border-[#555555]'}">
+        <div class="flex items-center justify-between font-telemetry text-[10px] mb-1.5">
+          <span class="${isB ? 'text-[#E4F52F] font-semibold' : 'text-[#888888]'}">${roleLabel}</span>
+          <span class="text-[#AAAAAA]">${m.mode} · ${m.sqi}%</span>
+        </div>
+        <div class="text-[13px] font-semibold text-[#F1F1F1] leading-[1.35]">${m.title}</div>
+        <div class="font-telemetry text-[11px] text-[#888888] mt-1.5">r = ${m.radius.toFixed(2)}m · dial ${m.dial}&deg;</div>
+      </div>
+    `;
+  }).join('');
+
+  const mA = state.moments[state.compareA];
+  const mB = state.moments[state.compareB];
+  document.getElementById('btn-fork-moment').innerHTML = `Fork Compare B (${mB.id}) to Studio &rarr;`;
+  document.getElementById('diff-col-a').textContent = `Compare A (${mA.id})`;
+  document.getElementById('diff-col-b').textContent = `Compare B (${mB.id})`;
+  ['a', 'b'].forEach(side => {
+    const m = side === 'a' ? mA : mB;
+    const prefix = side === 'a' ? `COMPARE A · ${m.id}` : `COMPARE B · ${m.id}`;
+    document.getElementById(`cmp-${side}-tag`).textContent = `${prefix} · ${m.tag}`;
+    document.getElementById(`cmp-${side}-badge`).textContent = `${m.mode} · ${m.sqi}% SQI`;
+    document.getElementById(`cmp-${side}-title`).textContent = `${m.title} (r = ${m.radius.toFixed(2)}m)`;
+    document.getElementById(`cmp-${side}-meta`).textContent = `${m.graph} · Seed #${m.seed} · ${m.notch} · Local 15s EEG Clip`;
+    const img = document.getElementById(`cmp-${side}-img`);
+    const cv = document.getElementById(`cmp-${side}-canvas`);
+    if (m.imgData) {
+      img.src = m.imgData; img.classList.remove('hidden'); cv.classList.add('hidden');
+    } else {
+      img.classList.add('hidden'); cv.classList.remove('hidden');
+      drawCylinderOn(cv, m.radius, m.dial, m.valence, false, 0.35, 0.38);
+    }
+  });
+
+  const dAlpha = (mB.alpha - mA.alpha);
+  const dDial = (mB.dial - mA.dial);
+  const dRad = (mB.radius - mA.radius);
+  document.getElementById('review-diff-rows').innerHTML = [
+    ['Designer Mapping Graph', mA.graph, mB.graph, 'IDENTICAL (Controlled)', 'text-[#888888]'],
+    ['Wearer Signal · Alpha (0–1)', `${mA.alpha.toFixed(2)} (${mA.sqi}% SQI)`, `${mB.alpha.toFixed(2)} (${mB.sqi}% SQI)`, `${dAlpha >= 0 ? '+' : ''}${dAlpha.toFixed(2)} EEG SHIFT`, 'text-[#E4F52F] font-semibold'],
+    ['Physical Channel · HID Dial', `${mA.dial}&deg;`, `${mB.dial}&deg;`, dDial === 0 ? '0&deg; (EEG Isolated)' : `${dDial >= 0 ? '+' : ''}${dDial}&deg; Physical Edit`, 'text-[#CCCCCC]'],
+    ['Output · Cylinder Radius', `${mA.radius.toFixed(2)} m`, `${mB.radius.toFixed(2)} m`, `${dRad >= 0 ? '+' : ''}${dRad.toFixed(2)} m`, 'text-[#F1F1F1]'],
+    ['Generative AI Provenance', `Seed #${mA.seed} · ${mA.prompt}`, `Seed #${mB.seed} · ${mB.prompt}`, 'Seed Locked · Signal-Driven', 'text-[#F1F1F1]'],
+  ].map(([k, a, b, d, cls]) => `
+    <tr><td class="py-2.5 pr-4 text-[#F1F1F1]">${k}</td><td class="py-2.5 pr-4 text-[#AAAAAA]">${a}</td><td class="py-2.5 pr-4 text-[#F1F1F1]">${b}</td><td class="py-2.5 ${cls}">${d}</td></tr>
+  `).join('');
+}
+
+function forkSelectedMoment() {
+  const m = state.moments[state.compareB];
+  state.manualAlpha = m.alpha;
+  state.smoothAlpha = m.alpha;
+  state.dialTwist = m.dial;
+  state.mode = 'MANUAL';
+  setMode('MANUAL');
+  switchRoute('studio');
+  showToast(`Forked ${m.id} back into Studio (Alpha ${m.alpha.toFixed(2)}, Dial ${m.dial} deg)`);
+}
+
+// ================= SYNC UI LABELS =================
+function syncLabels() {
+  const degraded = isDegraded();
+  document.getElementById('ema-val-lbl').textContent = `${state.emaTau.toFixed(1)} s`;
+  document.getElementById('ctrl-ema-val').textContent = `${state.emaTau.toFixed(1)} s`;
+  document.getElementById('slider-ema').value = state.emaTau;
+  document.getElementById('ctrl-slider-ema').value = state.emaTau;
+
+  document.getElementById('maxr-val-lbl').textContent = `${state.maxRadius.toFixed(1)} m`;
+  document.getElementById('ctrl-maxr-val').textContent = `${state.maxRadius.toFixed(1)} m`;
+  document.getElementById('slider-maxr').value = state.maxRadius;
+  document.getElementById('ctrl-slider-maxr').value = state.maxRadius;
+
+  document.getElementById('dial-val-lbl').textContent = `${Math.round(state.dialTwist)}\u00B0`;
+  document.getElementById('ctrl-dial-val').textContent = `${Math.round(state.dialTwist)}\u00B0`;
+  document.getElementById('pres-dial-lbl').textContent = `${Math.round(state.dialTwist)}\u00B0`;
+  document.getElementById('pres-dial').textContent = `${Math.round(state.dialTwist)}\u00B0`;
+  document.getElementById('hud-twist').textContent = `${Math.round(state.dialTwist)}\u00B0`;
+  document.getElementById('slider-dial').value = state.dialTwist;
+  document.getElementById('ctrl-slider-dial').value = state.dialTwist;
+  document.getElementById('pres-slider-dial').value = state.dialTwist;
+
+  // Header & Viewport status badges (unified live SQI integer across all readouts)
+  const sqiPct = Math.round(state.sqi * 100);
+  const hBadge = document.getElementById('header-sqi-badge');
+  const hTxt = document.getElementById('header-sqi-text');
+  const vpPill = document.getElementById('vp-mode-pill');
+  const presBadge = document.getElementById('pres-mode-badge');
+  const gateNode = document.getElementById('node-gate');
+  const dropBtn = document.getElementById('btn-contact-drop');
+  const legendDot = document.getElementById('legend-sig-dot');
+
+  const signalPortIds = ['port-n1-out', 'port-gate-in', 'port-gate-out', 'port-remap-in', 'port-remap-out', 'port-sink-in'];
+  signalPortIds.forEach(id => {
+    const p = document.getElementById(id);
+    if (!p) return;
+    p.style.backgroundColor = degraded ? '#F0CE84' : '#E4F52F';
+  });
+
+  if (degraded) {
+    hBadge.className = 'hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-[#3D2E0E] border border-[#F0CE84] text-[#F0CE84] font-telemetry text-[11px] font-semibold tracking-[0.07em] uppercase whitespace-nowrap';
+    hTxt.textContent = `SQI ${sqiPct}% · GATE ACTIVE`;
+    vpPill.className = 'whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] bg-[#3D2E0E] border border-[#F0CE84] text-[#F0CE84] font-telemetry text-[10.5px] font-semibold uppercase';
+    vpPill.textContent = 'CONTACT DROP · AMBER GATE';
+    presBadge.className = 'px-3 py-1 rounded-[2px] bg-[#3D2E0E] border border-[#F0CE84] text-[#F0CE84] font-telemetry text-[11px] font-semibold uppercase whitespace-nowrap';
+    presBadge.textContent = `SIGNAL PAUSED · ADJUST HEADBAND (${sqiPct}%)`;
+    document.getElementById('hud-gate-alert').classList.remove('hidden');
+    gateNode.className = 'relative rounded-[4px] bg-[#3D2E0E] border-[1.5px] border-[#F0CE84] p-3.5 space-y-2 transition-colors';
+    document.getElementById('gate-state-lbl').textContent = 'DEGRADED';
+    document.getElementById('gate-state-lbl').className = 'font-telemetry text-[10px] text-[#F0CE84] font-semibold';
+    document.getElementById('gate-wire-out').textContent = 'Amber Dashed (Safe)';
+    document.getElementById('gate-wire-out').className = 'text-[#F0CE84] font-semibold';
+    if (legendDot) legendDot.style.backgroundColor = '#F0CE84';
+    document.getElementById('wire-bus-status').textContent = `SIGNAL: INVALID (${sqiPct}% SQI) · AMBER GATE ENGAGED`;
+    document.getElementById('wire-bus-status').className = 'text-[#F0CE84] font-semibold whitespace-nowrap';
+    dropBtn.textContent = 'Restore Contact';
+  } else {
+    const modeLabel = state.mode === 'LIVE' ? `LIVE N1 · ${sqiPct}% SQI` : state.mode === 'REPLAY' ? 'REPLAY / DEMO' : 'MANUAL BASELINE';
+    hBadge.className = `hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] font-telemetry text-[11px] font-semibold tracking-[0.07em] uppercase whitespace-nowrap ${state.mode === 'LIVE' ? 'bg-[#E4F52F] text-[#080808]' : 'bg-[#1B1B1B] border border-[#666666] text-[#F1F1F1]'}`;
+    hTxt.textContent = modeLabel;
+    vpPill.className = `whitespace-nowrap shrink-0 px-2.5 py-1 rounded-[2px] font-telemetry text-[10.5px] font-semibold uppercase ${state.mode === 'LIVE' ? 'bg-[#E4F52F] text-[#080808]' : 'bg-[#1B1B1B] border border-[#666666] text-[#F1F1F1]'}`;
+    vpPill.textContent = modeLabel;
+    presBadge.className = `px-3 py-1 rounded-[2px] font-telemetry text-[11px] font-semibold uppercase whitespace-nowrap ${state.mode === 'LIVE' ? 'bg-[#E4F52F] text-[#080808]' : 'bg-[#1B1B1B] border border-[#666666] text-[#F1F1F1]'}`;
+    presBadge.textContent = state.mode === 'LIVE' ? `LIVE N1 · CONTACT GOOD (${sqiPct}%)` : modeLabel;
+    document.getElementById('hud-gate-alert').classList.add('hidden');
+    gateNode.className = 'relative rounded-[4px] bg-[#111111] border border-[#333333] p-3.5 space-y-2 transition-colors';
+    document.getElementById('gate-state-lbl').textContent = 'PASS';
+    document.getElementById('gate-state-lbl').className = 'font-telemetry text-[10px] text-[#E4F52F]';
+    document.getElementById('gate-wire-out').textContent = 'Solid Live';
+    document.getElementById('gate-wire-out').className = 'text-[#E4F52F]';
+    if (legendDot) legendDot.style.backgroundColor = '#E4F52F';
+    document.getElementById('wire-bus-status').textContent = `SIGNAL: VALID (${sqiPct}% SQI) · TRIGGER: READY · OSC: :9000`;
+    document.getElementById('wire-bus-status').className = 'text-[#E4F52F] whitespace-nowrap';
+    dropBtn.textContent = 'Test Contact Drop';
+  }
+  updateGraphWireStyle(degraded);
+}
+
+// ================= DYNAMIC PORT-TO-PORT SVG NODE GRAPH WIRES =================
+function portCenter(stageRect, id) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  if (r.width === 0 && r.height === 0) return null;
+  return { x: r.left - stageRect.left + r.width / 2, y: r.top - stageRect.top + r.height / 2 };
+}
+
+function drawGraphWires() {
+  const stage = document.getElementById('graph-stage');
+  const svg = document.getElementById('graph-wires-svg');
+  if (!stage || !svg || state.route !== 'studio' || state.studioPane !== 'graph') return;
+  const sr = stage.getBoundingClientRect();
+  if (sr.width < 520) { svg.innerHTML = ''; return; }
+
+  const p = (id) => portCenter(sr, id);
+  const n1Out = p('port-n1-out'), gateIn = p('port-gate-in');
+  const gateOut = p('port-gate-out'), remapIn = p('port-remap-in');
+  const remapOut = p('port-remap-out'), sinkIn = p('port-sink-in');
+  const t2Out = p('port-t2-out'), sinkT2 = p('port-sink-t2');
+  const hidOut = p('port-hid-out'), sinkHid = p('port-sink-hid');
+  if (!n1Out || !gateIn || !gateOut || !remapIn || !remapOut || !sinkIn || !t2Out || !sinkT2 || !hidOut || !sinkHid) return;
+
+  const hCurve = (a, b) => {
+    const dx = Math.max(18, Math.abs(b.x - a.x) * 0.55);
+    return `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} C ${(a.x + dx).toFixed(1)} ${a.y.toFixed(1)}, ${(b.x - dx).toFixed(1)} ${b.y.toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+  };
+  const vCurve = (a, b) => {
+    const dy = Math.max(16, Math.abs(b.y - a.y) * 0.65);
+    const dir = b.y >= a.y ? 1 : -1;
+    return `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} C ${a.x.toFixed(1)} ${(a.y + dir * dy).toFixed(1)}, ${b.x.toFixed(1)} ${(b.y - dir * dy).toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+  };
+
+  const degraded = isDegraded();
+  const sigColor = degraded ? '#F0CE84' : '#E4F52F';
+  const sigCls = degraded ? 'wire-dash' : 'wire-live';
+
+  svg.innerHTML = `
+    <path data-wire="sig" d="${hCurve(n1Out, gateIn)}" fill="none" stroke="${sigColor}" stroke-width="2" class="${sigCls}"/>
+    <path data-wire="sig" d="${vCurve(gateOut, remapIn)}" fill="none" stroke="${sigColor}" stroke-width="2" class="${sigCls}"/>
+    <path data-wire="sig" d="${hCurve(remapOut, sinkIn)}" fill="none" stroke="${sigColor}" stroke-width="2" class="${sigCls}"/>
+    <path data-wire="t2" d="${vCurve(t2Out, sinkT2)}" fill="none" stroke="${sigColor}" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <path data-wire="hid" d="${vCurve(hidOut, sinkHid)}" fill="none" stroke="#E5E5E5" stroke-width="1.8"/>
+  `;
+}
+
+let lastWireDegraded = null;
+function updateGraphWireStyle(degraded) {
+  const svg = document.getElementById('graph-wires-svg');
+  if (!svg) return;
+  if (!svg.children.length && state.route === 'studio' && state.studioPane === 'graph') {
+    drawGraphWires();
+  }
+  if (lastWireDegraded === degraded) return;
+  lastWireDegraded = degraded;
+  const sigColor = degraded ? '#F0CE84' : '#E4F52F';
+  const sigCls = degraded ? 'wire-dash' : 'wire-live';
+  svg.querySelectorAll('[data-wire="sig"]').forEach(el => {
+    el.setAttribute('stroke', sigColor);
+    el.setAttribute('class', sigCls);
+  });
+  svg.querySelectorAll('[data-wire="t2"]').forEach(el => {
+    el.setAttribute('stroke', sigColor);
+  });
+}
+
+function isDegraded() {
+  if (state.mode === 'MANUAL') return false;
+  if (state.contactDropped) return true;
+  if (state.mode === 'REPLAY' && state.replayTime >= 16 && state.replayTime <= 21) return true;
+  return false;
+}
+
+// ================= 60 FPS 3D PARAMETRIC CYLINDER & EEG RENDERERS =================
+function drawCylinderOn(canvas, radiusMeters, twistDeg, valence, degraded, yaw, pitch) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#030304';
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle radial glow from floor (matching iui-creative.com .stage)
+  const radGrad = ctx.createRadialGradient(W * 0.5, H * 0.72, 10, W * 0.5, H * 0.65, W * 0.52);
+  radGrad.addColorStop(0, degraded ? 'rgba(61, 46, 14, 0.35)' : 'rgba(28, 31, 4, 0.40)');
+  radGrad.addColorStop(1, 'rgba(3, 3, 4, 0)');
+  ctx.fillStyle = radGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Orthographic center grid ticks
+  ctx.strokeStyle = '#181818';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(W * 0.5, 16); ctx.lineTo(W * 0.5, H - 16); ctx.stroke();
+
+  const cx = W * 0.5, cy = H * 0.52;
+  const scale = Math.min(W, H) * 0.32;
+  const normR = Math.max(0.22, Math.min(1.15, radiusMeters / 2.6));
+  const rx = normR * scale;
+  const maxRx = Math.min(1.15, state.maxRadius / 2.6) * scale;
+  const ry = rx * (0.24 + pitch * 0.28);
+  const maxRy = maxRx * (0.24 + pitch * 0.28);
+  const halfH = scale * 0.78;
+  const topY = cy - halfH, botY = cy + halfH;
+
+  // Outer dashed max-radius bound ghost
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#2A2A2E';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(cx, topY, maxRx, maxRy, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, botY, maxRx, maxRy, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - maxRx, topY); ctx.lineTo(cx - maxRx, botY); ctx.moveTo(cx + maxRx, topY); ctx.lineTo(cx + maxRx, botY); ctx.stroke();
+  ctx.restore();
+
+  const strokeAccent = degraded ? '#F0CE84' : '#E4F52F';
+  const twistRad = (twistDeg * Math.PI) / 180;
+
+  // Translucent body fill tinted gently by valence
+  ctx.fillStyle = degraded ? 'rgba(240, 206, 132, 0.06)' : `rgba(228, 245, 47, ${(0.04 + valence * 0.08).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Horizontal latitude rings
+  for (let k = 1; k <= 3; k++) {
+    const yy = topY + (botY - topY) * (k / 4);
+    ctx.strokeStyle = '#2A2A2A';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(cx, yy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Helical twist ribs (12 parametric meridians)
+  const ribs = 12;
+  for (let i = 0; i < ribs; i++) {
+    const a0 = yaw + (i / ribs) * Math.PI * 2;
+    const isFront = Math.sin(a0 + twistRad * 0.5) >= -0.15;
+    ctx.strokeStyle = isFront ? (i % 3 === 0 ? strokeAccent : 'rgba(241,241,241,0.55)') : 'rgba(136,136,136,0.18)';
+    ctx.lineWidth = isFront && i % 3 === 0 ? 1.5 : 1;
+    ctx.beginPath();
+    for (let s = 0; s <= 16; s++) {
+      const f = s / 16;
+      const ang = a0 + twistRad * f;
+      const px = cx + Math.cos(ang) * rx;
+      const py = topY + (botY - topY) * f + Math.sin(ang) * ry;
+      if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  // Crisp top & bottom ellipses
+  ctx.strokeStyle = strokeAccent;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.strokeStyle = '#F1F1F1';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.ellipse(cx, botY, rx, ry, 0, 0, Math.PI); ctx.stroke();
+
+  // Radius measurement vector on top plane
+  ctx.strokeStyle = strokeAccent;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(cx + rx, topY); ctx.stroke();
+  ctx.fillStyle = '#F1F1F1';
+  ctx.beginPath(); ctx.arc(cx, topY, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = strokeAccent;
+  ctx.beginPath(); ctx.arc(cx + rx, topY, 4.5, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawOscilloscope() {
+  const c = document.getElementById('studio-eeg-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#040405';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#181818';
+  ctx.beginPath(); ctx.moveTo(0, H * 0.5); ctx.lineTo(W, H * 0.5); ctx.stroke();
+
+  const len = state.eegHistory.length;
+  for (let i = 1; i < len; i++) {
+    const x0 = ((i - 1) / (len - 1)) * W;
+    const x1 = (i / (len - 1)) * W;
+    const y0 = H * 0.5 - state.eegHistory[i - 1] * (H * 0.36);
+    const y1 = H * 0.5 - state.eegHistory[i] * (H * 0.36);
+    ctx.strokeStyle = state.validHistory[i] ? '#E4F52F' : '#F0CE84';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  }
+}
+
+// ================= MAIN 60 FPS LOOP =================
+let lastTs = performance.now();
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastTs) / 1000);
+  lastTs = now;
+
+  if (!state.held) {
+    state.t += dt;
+    if (state.mode === 'REPLAY' && state.replayPlaying) {
+      state.replayTime = (state.replayTime + dt) % 30;
+      const sc = document.getElementById('replay-scrubber');
+      if (sc) sc.value = state.replayTime.toFixed(1);
+      const rt = document.getElementById('replay-time');
+      if (rt) rt.textContent = `00:${state.replayTime.toFixed(1).padStart(4, '0')}`;
+    }
+
+    const degraded = isDegraded();
+    state.sqi = degraded ? 0.31 : (state.mode === 'MANUAL' ? 1.0 : 0.92 + Math.sin(state.t * 0.7) * 0.03);
+
+    // Compute raw Alpha input
+    let targetAlpha = state.manualAlpha;
+    if (state.mode === 'LIVE') {
+      targetAlpha = 0.54 + 0.24 * Math.sin(state.t * 0.65) + 0.11 * Math.sin(state.t * 1.9);
+    } else if (state.mode === 'REPLAY') {
+      targetAlpha = 0.50 + 0.30 * Math.sin(state.replayTime * 0.45) + 0.09 * Math.cos(state.replayTime * 1.4);
+    }
+    targetAlpha = Math.max(0.05, Math.min(0.98, targetAlpha));
+    state.rawAlpha = targetAlpha;
+
+    // Quality Gate + EMA Smooth
+    const alphaRate = dt / Math.max(0.1, state.emaTau);
+    if (!degraded) {
+      state.smoothAlpha += (targetAlpha - state.smoothAlpha) * Math.min(1, alphaRate * 2.5);
+      state.lastValidAlpha = state.smoothAlpha;
+    } else if (state.gatePolicy === 'neutral') {
+      const neutralNorm = (state.neutralRadius - state.minRadius) / (state.maxRadius - state.minRadius);
+      state.smoothAlpha += (neutralNorm - state.smoothAlpha) * Math.min(1, dt * 1.8);
+    }
+
+    // Remap 0..1 -> minRadius..maxRadius
+    state.liveRadius = state.minRadius + state.smoothAlpha * (state.maxRadius - state.minRadius);
+
+    // Tier 2 slow-cadence Local Inference SDK updates
+    state.valenceEst = Math.max(0.15, Math.min(0.92, 0.58 + 0.16 * Math.sin(state.t * 0.22)));
+    state.focusEst = Math.max(0.20, Math.min(0.95, 0.70 + 0.14 * Math.cos(state.t * 0.19)));
+    state.arousalEst = Math.max(0.20, Math.min(0.88, 0.49 + 0.12 * Math.sin(state.t * 0.31)));
+
+    // Push oscilloscope sample
+    const eegSample = degraded ? (Math.random() - 0.5) * 0.06 : (Math.sin(state.t * 16) * 0.38 + Math.sin(state.t * 37) * 0.24 + Math.cos(state.t * 9) * 0.25);
+    state.eegHistory.push(eegSample); state.eegHistory.shift();
+    state.alphaHistory.push(state.smoothAlpha); state.alphaHistory.shift();
+    state.validHistory.push(!degraded); state.validHistory.shift();
+
+    if (!state.dragging) state.orbitYaw += dt * 0.16;
+
+    // Update live readouts
+    const pctGlass = Math.round(state.smoothAlpha * 100);
+    const pctTi = 100 - pctGlass;
+    document.getElementById('hud-radius').textContent = `${state.liveRadius.toFixed(2)} m`;
+    document.getElementById('sink-radius').textContent = `${state.liveRadius.toFixed(2)} m`;
+    document.getElementById('sink-osc').textContent = `/iui/r ${state.liveRadius.toFixed(2)}`;
+    document.getElementById('n1-alpha-norm').textContent = state.smoothAlpha.toFixed(2);
+    document.getElementById('n1-alpha-raw').textContent = `${(4.2 + state.smoothAlpha * 16.5).toFixed(1)} \u00B5V\u00B2`;
+    document.getElementById('n1-notch-sqi').textContent = `${state.notchHz === 'AUTO' ? 'Auto' : state.notchHz + 'Hz'} \u00B7 ${Math.round(state.sqi * 100)}%`;
+    document.getElementById('sdk-valence').textContent = state.valenceEst.toFixed(2);
+    document.getElementById('sdk-focus').textContent = state.focusEst.toFixed(2);
+    document.getElementById('sdk-arousal').textContent = state.arousalEst.toFixed(2);
+    document.getElementById('osc-bands-readout').textContent = `\u03B1 ${state.smoothAlpha.toFixed(2)} \u00B7 val(est) ${state.valenceEst.toFixed(2)} \u00B7 foc(est) ${state.focusEst.toFixed(2)}`;
+    document.getElementById('ai-prompt-mix').textContent = `${pctTi}% titanium monolith \u2194 ${pctGlass}% blown glass`;
+    document.getElementById('ctrl-alpha-val').textContent = state.smoothAlpha.toFixed(2);
+    if (state.mode !== 'MANUAL') document.getElementById('ctrl-slider-alpha').value = state.smoothAlpha.toFixed(2);
+    document.getElementById('pres-alpha').textContent = state.smoothAlpha.toFixed(2);
+    document.getElementById('pres-sqi').textContent = degraded ? '31% LOW' : `${Math.round(state.sqi * 100)}% OK`;
+    if (state.secondN1) {
+      const sync = (0.64 + 0.18 * Math.sin(state.t * 0.4)).toFixed(2);
+      document.getElementById('interbrain-val').textContent = `INTER-BRAIN COHERENCE: ${sync}`;
+    }
+
+    // Check Replay degraded window transitions smoothly
+    syncLabels();
+  }
+
+  const degraded = isDegraded();
+  if (state.route === 'studio') {
+    drawCylinderOn(document.getElementById('studio-3d-canvas'), state.liveRadius, state.dialTwist, state.valenceEst, degraded, state.orbitYaw, state.orbitPitch);
+    drawOscilloscope();
+  } else if (state.route === 'present') {
+    drawCylinderOn(document.getElementById('present-3d-canvas'), state.liveRadius, state.dialTwist, state.valenceEst, degraded, state.orbitYaw, state.orbitPitch);
+  } else if (state.route === 'explore') {
+    drawExplorePsd();
+  }
+
+  requestAnimationFrame(tick);
+}
+
+// Mouse orbit on Studio 3D canvas
+const vpCanvas = document.getElementById('studio-3d-canvas');
+vpCanvas.addEventListener('pointerdown', (e) => { state.dragging = true; state.lastPointerX = e.clientX; state.lastPointerY = e.clientY; });
+window.addEventListener('pointerup', () => { state.dragging = false; });
+window.addEventListener('pointermove', (e) => {
+  if (!state.dragging) return;
+  state.orbitYaw += (e.clientX - state.lastPointerX) * 0.012;
+  state.orbitPitch = Math.max(0.05, Math.min(0.85, state.orbitPitch + (e.clientY - state.lastPointerY) * 0.008));
+  state.lastPointerX = e.clientX; state.lastPointerY = e.clientY;
+});
+
+// Keyboard shortcuts: Space = Hold in Studio, Esc = Close Modal
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeConnectModal();
+  if (e.code === 'Space' && state.route === 'studio' && !['INPUT', 'SELECT', 'BUTTON'].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    toggleHold();
+  }
+});
+
+// Expose verification harness
+window.__IUI_PROTO__ = {
+  state,
+  switchRoute,
+  setStudioPane,
+  setMode,
+  toggleContactDrop,
+  triggerAiRender,
+  saveLivingMoment,
+  openConnectModal,
+  closeConnectModal,
+};
+
+// Recompute port-to-port SVG Bezier wires on resize
+window.addEventListener('resize', () => requestAnimationFrame(drawGraphWires));
+if (typeof ResizeObserver !== 'undefined') {
+  const gs = document.getElementById('graph-stage');
+  if (gs) new ResizeObserver(() => requestAnimationFrame(drawGraphWires)).observe(gs);
+}
+
+// Support URL hash deep-linking (#explore, #studio, #review, #present)
+function getRouteFromHash() {
+  const h = window.location.hash.replace('#', '').toLowerCase();
+  return ['explore', 'studio', 'review', 'present'].includes(h) ? h : 'explore';
+}
+window.addEventListener('hashchange', () => {
+  const r = getRouteFromHash();
+  if (r !== state.route) switchRoute(r);
+});
+
+// Boot
+renderArchLayers();
+filterWS('ALL');
+setStudioPane('graph');
+setMode('LIVE');
+switchRoute(getRouteFromHash());
+drawExplorePsd();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
